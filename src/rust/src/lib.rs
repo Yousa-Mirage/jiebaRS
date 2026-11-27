@@ -1,6 +1,7 @@
 mod cidian;
 mod file_reader;
 mod keywords;
+mod ngrams;
 mod segment;
 mod symbol;
 mod tag;
@@ -346,9 +347,37 @@ fn read_cidian_worker(path: &str, format: &str) -> Result<List> {
     ))
 }
 
+/// Count n-grams through the internal native bridge.
+///
+/// Internal bridge used by `count_ngrams()` to count contiguous n-grams of
+/// each requested size.
+///
+/// @param docs List of UTF-8 character vectors, one per document. `NA`
+///   tokens break n-grams.
+/// @param sizes Integer vector of unique positive n-gram sizes.
+/// @param sep Character scalar inserted between tokens of an n-gram.
+/// @param sort Logical scalar. When `TRUE`, rows are stably sorted by
+///   decreasing count.
+///
+/// @return A named list with `term`, `n`, and `count` vectors, ordered by
+///   size (as given) and then by first appearance, or by decreasing count
+///   with ties in that order when `sort` is `TRUE`.
+/// @noRd
+/// @keywords internal
+#[extendr]
+fn count_ngrams_worker(docs: List, sizes: Integers, sep: &str, sort: bool) -> Result<List> {
+    let table = ngrams::count_ngrams_table(&docs, &sizes, sep, sort)?;
+    Ok(list!(
+        term = Strings::from_values(table.terms),
+        n = Integers::from_values(table.n),
+        count = Integers::from_values(table.counts)
+    ))
+}
+
 extendr_module! {
     mod jieba_rs;
 
+    // Main worker functions.
     fn new_worker;
     fn worker_ptr_is_valid;
     fn segment_worker;
@@ -360,7 +389,9 @@ extendr_module! {
     fn textrank_worker;
     fn textrank_batch_worker;
 
+    // Specialized functions.
     fn add_user_words;
     fn import_cidian_worker;
     fn read_cidian_worker;
+    fn count_ngrams_worker;
 }

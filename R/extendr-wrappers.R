@@ -206,4 +206,23 @@ import_cidian_worker <- function(worker, path, format, tag) .Call(wrap__import_c
 #' @keywords internal
 read_cidian_worker <- function(path, format) .Call(wrap__read_cidian_worker, path, format)
 
+#' Count n-grams through the internal native bridge.
+#'
+#' Internal bridge used by `count_ngrams()` to count contiguous n-grams of
+#' each requested size.
+#'
+#' @param docs List of UTF-8 character vectors, one per document. `NA`
+#'   tokens break n-grams.
+#' @param sizes Integer vector of unique positive n-gram sizes.
+#' @param sep Character scalar inserted between tokens of an n-gram.
+#' @param sort Logical scalar. When `TRUE`, rows are stably sorted by
+#'   decreasing count.
+#'
+#' @return A named list with `term`, `n`, and `count` vectors, ordered by
+#'   size (as given) and then by first appearance, or by decreasing count
+#'   with ties in that order when `sort` is `TRUE`.
+#' @noRd
+#' @keywords internal
+count_ngrams_worker <- function(docs, sizes, sep, sort) .Call(wrap__count_ngrams_worker, docs, sizes, sep, sort)
+
 # nolint end

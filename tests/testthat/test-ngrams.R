@@ -118,3 +118,43 @@ test_that("count_ngrams snapshots invalid inputs", {
   expect_snapshot(count_ngrams(c("a", "b"), n = c(2, 0)), error = TRUE)
   expect_snapshot(count_ngrams(c("a", "b"), sort = NA), error = TRUE)
 })
+
+test_that("count_ngrams validates n in R", {
+  expect_snapshot(count_ngrams(c("a", "b"), n = 1e10), error = TRUE)
+  expect_snapshot(count_ngrams(c("a", "b"), n = -1), error = TRUE)
+  expect_snapshot(count_ngrams(c("a", "b"), n = c(2, NA)), error = TRUE)
+  expect_snapshot(count_ngrams(c("a", "b"), n = 1.5), error = TRUE)
+  expect_snapshot(count_ngrams(c("a", "b"), n = integer()), error = TRUE)
+
+  # Integer-valued doubles are accepted, and duplicates are counted once.
+  expect_identical(
+    count_ngrams(c("a", "b", "a"), n = c(2, 1, 2.0)),
+    count_ngrams(c("a", "b", "a"), n = 2:1)
+  )
+})
+
+test_that("count_ngrams handles empty documents", {
+  expect_identical(
+    count_ngrams(list(character(), "a", character(), c("a", "a")), n = 1:2),
+    data.frame(term = c("a", "a a"), n = 1:2, count = c(3L, 1L))
+  )
+  expect_identical(
+    count_ngrams(list(character(), character()), n = 1),
+    data.frame(term = character(), n = integer(), count = integer())
+  )
+})
+
+test_that("count_ngrams validates sep", {
+  expect_snapshot(
+    count_ngrams(c("a", "b"), sep = c("-", "+")),
+    error = TRUE
+  )
+  expect_snapshot(
+    count_ngrams(c("a", "b"), sep = NA),
+    error = TRUE
+  )
+  expect_identical(
+    count_ngrams(c("a", "b", "c"), n = 2, sep = 1)$term,
+    c("a1b", "b1c")
+  )
+})
