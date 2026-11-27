@@ -33,7 +33,7 @@
 #' around **32 to 128 chunks**, while much finer splitting still helped but was
 #' no longer optimal.
 #'
-#' When `code` contains multiple strings, `batch` controls how the per-string
+#' When `x` contains multiple strings, `batch` controls how the per-string
 #' results are aggregated:
 #' - `"list"`: one single-string result per input string.
 #' - `"flatten"`: concatenate all results into one. The shape is decided by
@@ -43,14 +43,16 @@
 #' When `batch` is omitted, `jiebaRS` returns `"vector"` for single-string
 #' input and `"list"` for multi-string input.
 #'
-#' @param code A non-empty character vector to tag.
-#' @param jiebar A `jieba_worker` object created with `worker(type = "tag")`.
+#' @param x A non-empty character vector to tag.
+#' @param worker A `jieba_worker` object created with `worker(type = "tag")`.
 #' @param ... Must be empty. This enforces that optional arguments such as
 #'   `format` and `batch` are supplied with explicit names.
 #' @param format Output format for a single tagged string. Must be one of
 #'   `"vector"`, `"data.frame"`, or `"legacy"`.
 #' @param batch Aggregation mode for multi-string input. Must be one of
 #'   `"list"` or `"flatten"`.
+#' @param code,jiebar `r lifecycle::badge("deprecated")` Use `x` and `worker`
+#'   instead.
 #'
 #' @return Tagging results in the requested format.
 #' @examples
@@ -62,31 +64,45 @@
 #' tagging(c(text1, text2), tagger, format = "data.frame", batch = "flatten")
 #' @export
 tagging <- function(
-  code,
-  jiebar,
+  x,
+  worker,
   ...,
   format = c("vector", "data.frame", "legacy"),
-  batch = c("list", "flatten")
+  batch = c("list", "flatten"),
+  code = deprecated(),
+  jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
+  args <- resolve_renamed_args(
+    x,
+    worker,
+    old_x = code,
+    old_second = jiebar,
+    fn = "tagging",
+    old_x_name = "code",
+    second_name = "worker",
+    old_second_name = "jiebar"
+  )
+  x <- args$x
+  worker <- args$second
 
-  if (!inherits(jiebar, "jieba_tagger")) {
+  if (!inherits(worker, "jieba_tagger")) {
     cli::cli_abort(
-      '{.arg jiebar} must be a {.cls jieba_tagger} object created with {.code worker(type = "tag")}.'
+      '{.arg worker} must be a {.cls jieba_tagger} object created with {.code worker(type = "tag")}.'
     )
   }
 
-  if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
+  if (!rlang::is_character(x) || anyNA(x) || rlang::is_empty(x)) {
     cli::cli_abort(
-      "{.arg code} must be a non-empty character vector without missing values."
+      "{.arg x} must be a non-empty character vector without missing values."
     )
   }
 
   format <- rlang::arg_match(format, c("vector", "data.frame", "legacy"))
 
-  code <- enc2utf8(code)
+  x <- enc2utf8(x)
 
-  is_single <- length(code) == 1L
+  is_single <- length(x) == 1L
 
   if (is_single && !missing(batch)) {
     cli::cli_warn(
@@ -95,9 +111,9 @@ tagging <- function(
   }
 
   result <- if (is_single) {
-    tagging_worker(code[[1]], worker_ptr(jiebar))
+    tagging_worker(x[[1]], worker_ptr(worker))
   } else {
-    tagging_batch_worker(code, worker_ptr(jiebar))
+    tagging_batch_worker(x, worker_ptr(worker))
   }
 
   if (is_single) {
@@ -148,13 +164,15 @@ tagging <- function(
 #' to 128 chunks**, while much finer splitting still helped but was no longer
 #' optimal.
 #'
-#' @param texts A non-empty character vector to tag.
-#' @param jiebar A `jieba_worker` object created with `worker(type = "tag")`.
+#' @param x A non-empty character vector to tag.
+#' @param worker A `jieba_worker` object created with `worker(type = "tag")`.
 #' @param ... Must be empty. This enforces that optional arguments such as
 #'   `format` and `batch` are supplied with explicit names.
 #' @param format Output format for each single tagged result. Must be one of
 #'   `"vector"`, `"data.frame"`, or `"legacy"`.
 #' @param batch Aggregation mode. Must be one of `"list"` or `"flatten"`.
+#' @param texts,jiebar `r lifecycle::badge("deprecated")` Use `x` and `worker`
+#'   instead.
 #'
 #' @return Tagging results in the requested format.
 #' @examples
@@ -164,15 +182,29 @@ tagging <- function(
 #' tagging_batch(texts, tagger, format = "legacy", batch = "flatten")
 #' @export
 tagging_batch <- function(
-  texts,
-  jiebar,
+  x,
+  worker,
   ...,
   format = c("vector", "data.frame", "legacy"),
-  batch = c("list", "flatten")
+  batch = c("list", "flatten"),
+  texts = deprecated(),
+  jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
+  args <- resolve_renamed_args(
+    x,
+    worker,
+    old_x = texts,
+    old_second = jiebar,
+    fn = "tagging_batch",
+    old_x_name = "texts",
+    second_name = "worker",
+    old_second_name = "jiebar"
+  )
+  x <- args$x
+  worker <- args$second
 
   format <- rlang::arg_match(format, c("vector", "data.frame", "legacy"))
   batch <- rlang::arg_match(batch, c("list", "flatten"))
-  tagging(texts, jiebar, format = format, batch = batch)
+  tagging(x, worker, format = format, batch = batch)
 }

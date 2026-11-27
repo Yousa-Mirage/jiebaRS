@@ -4,7 +4,7 @@
       textrank(textrank_text, keys_worker)
     Condition
       Error in `textrank()`:
-      ! `jiebar` must be a <jieba_textrank> object created with `worker(type = "textrank")`.
+      ! `worker` must be a <jieba_textrank> object created with `worker(type = "textrank")`.
 
 ---
 
@@ -12,7 +12,7 @@
       keywords(textrank_text, ranker)
     Condition
       Error in `keywords()`:
-      ! `jiebar` must be a <jieba_keywords> object created with `worker(type = "keywords")`.
+      ! `worker` must be a <jieba_keywords> object created with `worker(type = "keywords")`.
 
 # textrank requires optional arguments to be named
 
@@ -39,7 +39,7 @@
       textrank(5, ranker)
     Condition
       Error in `textrank()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 # textrank batch snapshots invalid inputs
 
@@ -47,7 +47,7 @@
       textrank(c("北京", NA), ranker)
     Condition
       Error in `textrank()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 ---
 
@@ -55,7 +55,7 @@
       textrank(character(), ranker)
     Condition
       Error in `textrank()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 ---
 

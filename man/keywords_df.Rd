@@ -4,14 +4,17 @@
 \alias{keywords_df}
 \title{Extract keywords as a data frame}
 \usage{
-keywords_df(x, jiebar, ...)
+keywords_df(x, worker, ..., jiebar = deprecated())
 }
 \arguments{
 \item{x}{A non-empty character vector to analyze.}
 
-\item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
+\item{worker}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
 
 \item{...}{Must be empty. This prevents accidental unused arguments.}
+
+\item{jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{worker}
+instead.}
 }
 \value{
 A data frame with \code{term} and \code{weight} columns, plus a leading
@@ -24,5 +27,5 @@ Convenience wrapper around \code{\link[=keywords]{keywords()}} that always retur
 \details{
 For multiple input strings, the results are combined into one data frame
 with an additional leading \code{doc_id} column, as with
-\code{keywords(x, jiebar, format = "data.frame", batch = "flatten")}.
+\code{keywords(x, worker, format = "data.frame", batch = "flatten")}.
 }

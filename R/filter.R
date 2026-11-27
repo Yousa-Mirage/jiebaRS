@@ -12,14 +12,16 @@
 #' In the reproducible benchmark, this version is about **110x** to **140x**
 #' faster than `jiebaR::filter_segment()` on the tested workloads.
 #'
-#' @param input A character vector or a list of character vectors.
+#' @param x A character vector or a list of character vectors.
 #' @param filter_words A character vector of words to remove.
 #' @param ... Must be empty. This enforces that optional arguments such as
 #'   `keep_na` are supplied with explicit names.
 #' @param keep_na Whether to keep `NA` values in the returned result. The
 #'   default `TRUE` matches `jiebaR::filter_segment()`.
+#' @param input `r lifecycle::badge("deprecated")` Use `x`
+#'   instead.
 #'
-#' @return An object with the same shape as `input`, with matching words
+#' @return An object with the same shape as `x`, with matching words
 #'   removed.
 #' @examples
 #' filter_segment(c("abc", "def", " ", "."), c("abc"))
@@ -30,8 +32,25 @@
 #' )
 #' filter_segment(input, "\u6211")
 #' @export
-filter_segment <- function(input, filter_words, ..., keep_na = TRUE) {
+filter_segment <- function(
+  x,
+  filter_words,
+  ...,
+  keep_na = TRUE,
+  input = deprecated()
+) {
   rlang::check_dots_empty()
+  args <- resolve_renamed_args(
+    x,
+    filter_words,
+    old_x = input,
+    fn = "filter_segment",
+    old_x_name = "input",
+    second_name = "filter_words",
+    old_second_name = NULL
+  )
+  x <- args$x
+  filter_words <- args$second
 
   if (!rlang::is_character(filter_words)) {
     cli::cli_abort("{.arg filter_words} must be a character vector.")
@@ -44,7 +63,7 @@ filter_segment <- function(input, filter_words, ..., keep_na = TRUE) {
   filter_words <- filter_words[!is.na(filter_words)]
 
   if (length(filter_words) == 0L) {
-    return(input)
+    return(x)
   }
 
   filter_one <- function(x) {
@@ -58,15 +77,15 @@ filter_segment <- function(input, filter_words, ..., keep_na = TRUE) {
     x
   }
 
-  if (is.character(input)) {
-    return(filter_one(input))
+  if (is.character(x)) {
+    return(filter_one(x))
   }
 
-  if (is.list(input) && all(vapply(input, is.character, logical(1)))) {
-    return(lapply(input, filter_one))
+  if (is.list(x) && all(vapply(x, is.character, logical(1)))) {
+    return(lapply(x, filter_one))
   }
 
   cli::cli_abort(
-    "{.arg input} must be a character vector or a list of character vectors."
+    "{.arg x} must be a character vector or a list of character vectors."
   )
 }

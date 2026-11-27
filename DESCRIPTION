@@ -24,6 +24,7 @@ Depends:
     R (>= 4.2)
 Imports: 
     cli,
+    lifecycle,
     rlang
 Suggests: 
     pkgdown,

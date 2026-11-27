@@ -5,17 +5,19 @@
 \title{Tag a batch of strings}
 \usage{
 tagging_batch(
-  texts,
-  jiebar,
+  x,
+  worker,
   ...,
   format = c("vector", "data.frame", "legacy"),
-  batch = c("list", "flatten")
+  batch = c("list", "flatten"),
+  texts = deprecated(),
+  jiebar = deprecated()
 )
 }
 \arguments{
-\item{texts}{A non-empty character vector to tag.}
+\item{x}{A non-empty character vector to tag.}
 
-\item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "tag")}.}
+\item{worker}{A \code{jieba_worker} object created with \code{worker(type = "tag")}.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
 \code{format} and \code{batch} are supplied with explicit names.}
@@ -24,6 +26,9 @@ tagging_batch(
 \code{"vector"}, \code{"data.frame"}, or \code{"legacy"}.}
 
 \item{batch}{Aggregation mode. Must be one of \code{"list"} or \code{"flatten"}.}
+
+\item{texts, jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x} and \code{worker}
+instead.}
 }
 \value{
 Tagging results in the requested format.

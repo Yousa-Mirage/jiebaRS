@@ -135,11 +135,104 @@ worker_ptr <- function(
   .format_keywords_one(all_terms, all_weights, format)
 }
 
-.check_keywords_code <- function(code, call = rlang::caller_env()) {
-  if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
+.check_keywords_code <- function(x, call = rlang::caller_env()) {
+  if (!rlang::is_character(x) || anyNA(x) || rlang::is_empty(x)) {
     cli::cli_abort(
-      "{.arg code} must be a non-empty character vector without missing values.",
+      "{.arg x} must be a non-empty character vector without missing values.",
       call = call
     )
   }
+}
+
+#' @importFrom lifecycle deprecated
+NULL
+
+# Resolve the first two arguments of a function whose argument names changed
+# in jiebaRS 0.4.0 (for example `segment(code, jiebar)` became
+# `segment(x, worker)`). The old names are kept after `...` with a
+# `deprecated()` default and are passed through here unevaluated.
+#
+# lifecycle signals the deprecation; this helper adds what it does not do:
+# - An old-style call such as `segment(code = text, seg)` puts `seg` into `x`,
+#   the first positional slot. When the old first name is present and the
+#   second argument is missing, `x` holds what the old signature would have
+#   matched to the second argument, so it is moved there.
+# - Supplying a new name together with its deprecated alias is an error
+#   rather than silently preferring one of them.
+#
+# Returns a list with the resolved `x` and `second`.
+resolve_renamed_args <- function(
+  x,
+  second,
+  old_x = deprecated(),
+  old_second = deprecated(),
+  fn,
+  old_x_name = NULL,
+  second_name,
+  old_second_name = NULL,
+  call = rlang::caller_env(),
+  user_env = rlang::caller_env(2)
+) {
+  has_x <- !missing(x)
+  has_second <- !missing(second)
+  has_old_x <- lifecycle::is_present(old_x)
+  has_old_second <- lifecycle::is_present(old_second)
+
+  if (has_old_x && has_x && !has_second && !has_old_second) {
+    second <- x
+    has_second <- TRUE
+    has_x <- FALSE
+  }
+
+  rename <- function(old, new) {
+    lifecycle::deprecate_warn(
+      "0.4.0",
+      sprintf("%s(%s)", fn, old),
+      sprintf("%s(%s)", fn, new),
+      user_env = user_env
+    )
+  }
+
+  if (has_old_x) {
+    if (has_x) {
+      abort_both_names("x", old_x_name, call)
+    }
+    rename(old_x_name, "x")
+    x <- old_x
+    has_x <- TRUE
+  }
+
+  if (has_old_second) {
+    if (has_second) {
+      abort_both_names(second_name, old_second_name, call)
+    }
+    rename(old_second_name, second_name)
+    second <- old_second
+    has_second <- TRUE
+  }
+
+  if (!has_x) {
+    cli::cli_abort(
+      "{.arg x} is absent but must be supplied.",
+      call = call
+    )
+  }
+  if (!has_second) {
+    cli::cli_abort(
+      "{.arg {second_name}} is absent but must be supplied.",
+      call = call
+    )
+  }
+
+  list(x = x, second = second)
+}
+
+abort_both_names <- function(new, old, call) {
+  cli::cli_abort(
+    c(
+      "Can't supply both {.arg {new}} and its deprecated alias {.arg {old}}.",
+      "i" = "Use only {.arg {new}}."
+    ),
+    call = call
+  )
 }

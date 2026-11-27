@@ -34,12 +34,14 @@
 #' When `batch` is omitted, `jiebaRS` returns list output for multi-string
 #' input.
 #'
-#' @param code A character vector to segment.
-#' @param jiebar A `jieba_worker` object.
+#' @param x A character vector to segment.
+#' @param worker A `jieba_worker` object.
 #' @param ... Must be empty. This enforces that optional arguments such as
 #'   `batch` are supplied with explicit names.
 #' @param batch Batch aggregation mode for **multi-string input**. Must be
 #' one of `"list"`, `"data.frame"`, or `"flatten"`. The default is `"list"`.
+#' @param code,jiebar `r lifecycle::badge("deprecated")` Use `x` and `worker`
+#'   instead.
 #'
 #' @return Segmented tokens in the requested aggregation form.
 #' @examples
@@ -51,32 +53,46 @@
 #' segment(c(text1, text2), seg, batch = "data.frame")
 #' @export
 segment <- function(
-  code,
-  jiebar,
+  x,
+  worker,
   ...,
-  batch = c("list", "data.frame", "flatten")
+  batch = c("list", "data.frame", "flatten"),
+  code = deprecated(),
+  jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
+  args <- resolve_renamed_args(
+    x,
+    worker,
+    old_x = code,
+    old_second = jiebar,
+    fn = "segment",
+    old_x_name = "code",
+    second_name = "worker",
+    old_second_name = "jiebar"
+  )
+  x <- args$x
+  worker <- args$second
 
-  if (!inherits(jiebar, "jieba_segmenter")) {
-    cli::cli_abort("{.arg jiebar} must be a {.cls jieba_segmenter} object.")
+  if (!inherits(worker, "jieba_segmenter")) {
+    cli::cli_abort("{.arg worker} must be a {.cls jieba_segmenter} object.")
   }
 
-  if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
+  if (!rlang::is_character(x) || anyNA(x) || rlang::is_empty(x)) {
     cli::cli_abort(
-      "{.arg code} must be a non-empty character vector without missing values."
+      "{.arg x} must be a non-empty character vector without missing values."
     )
   }
 
   batch <- if (!missing(batch)) rlang::arg_match(batch) else "list"
 
-  code <- enc2utf8(code)
+  x <- enc2utf8(x)
 
-  if (length(code) == 1L) {
-    return(segment_worker(code[[1]], worker_ptr(jiebar)))
+  if (length(x) == 1L) {
+    return(segment_worker(x[[1]], worker_ptr(worker)))
   }
 
-  result <- segment_batch_worker(code, worker_ptr(jiebar))
+  result <- segment_batch_worker(x, worker_ptr(worker))
 
   switch(
     batch,
@@ -96,7 +112,7 @@ segment <- function(
 #'
 #' @details
 #' `segment_batch()` is a convenience wrapper around [segment()] for explicit
-#' batch processing. It always treats `texts` as multi-string input. The
+#' batch processing. It always treats `x` as multi-string input. The
 #' returned object depends on `batch`:
 #' - `"list"`: one character vector per input string.
 #' - `"data.frame"`: a data frame with `doc_id` and `word` columns.
@@ -108,12 +124,14 @@ segment <- function(
 #' For very long texts, splitting into about **32 to 128 chunks** before calling
 #' `segment_batch()` is recommended for good throughput.
 #'
-#' @param texts A character vector of strings to segment.
-#' @param jiebar A `jieba_worker` object.
+#' @param x A character vector of strings to segment.
+#' @param worker A `jieba_worker` object.
 #' @param ... Must be empty. This enforces that optional arguments such as
 #'   `batch` are supplied with explicit names.
 #' @param batch Batch aggregation mode. Must be one of `"list"`,
 #'   `"data.frame"`, or `"flatten"`. The default is `"list"`.
+#' @param texts,jiebar `r lifecycle::badge("deprecated")` Use `x` and `worker`
+#'   instead.
 #'
 #' @return Segmented tokens in the requested aggregation form.
 #' @examples
@@ -123,13 +141,27 @@ segment <- function(
 #' segment_batch(texts, seg, batch = "flatten")
 #' @export
 segment_batch <- function(
-  texts,
-  jiebar,
+  x,
+  worker,
   ...,
-  batch = c("list", "data.frame", "flatten")
+  batch = c("list", "data.frame", "flatten"),
+  texts = deprecated(),
+  jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
+  args <- resolve_renamed_args(
+    x,
+    worker,
+    old_x = texts,
+    old_second = jiebar,
+    fn = "segment_batch",
+    old_x_name = "texts",
+    second_name = "worker",
+    old_second_name = "jiebar"
+  )
+  x <- args$x
+  worker <- args$second
 
   batch <- rlang::arg_match(batch)
-  segment(texts, jiebar, batch = batch)
+  segment(x, worker, batch = batch)
 }

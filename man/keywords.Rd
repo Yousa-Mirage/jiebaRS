@@ -5,18 +5,20 @@
 \title{Extract keywords from text}
 \usage{
 keywords(
-  code,
-  jiebar,
+  x,
+  worker,
   ...,
   format = c("vector", "data.frame", "legacy"),
-  batch = c("list", "flatten")
+  batch = c("list", "flatten"),
+  code = deprecated(),
+  jiebar = deprecated()
 )
 }
 \arguments{
-\item{code}{A non-empty character vector to analyze. Each string is one
+\item{x}{A non-empty character vector to analyze. Each string is one
 document.}
 
-\item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
+\item{worker}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
 \code{format} and \code{batch} are supplied with explicit names.}
@@ -28,6 +30,9 @@ vector with weights in \code{names()}. Default is \code{"vector"}.}
 
 \item{batch}{Aggregation mode for multi-string input. Must be one of
 \code{"list"} or \code{"flatten"}. Default is \code{"list"}.}
+
+\item{code, jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x} and \code{worker}
+instead.}
 }
 \value{
 Keyword results in the requested format.
@@ -50,7 +55,7 @@ strings are processed in parallel.
 \code{names()}.
 }
 
-When \code{code} contains multiple strings, \code{batch} controls how the
+When \code{x} contains multiple strings, \code{batch} controls how the
 per-document results are aggregated:
 \itemize{
 \item \code{"list"}: one single-document result per input string.

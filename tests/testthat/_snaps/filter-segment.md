@@ -4,7 +4,7 @@
       filter_segment(1:3, "a")
     Condition
       Error in `filter_segment()`:
-      ! `input` must be a character vector or a list of character vectors.
+      ! `x` must be a character vector or a list of character vectors.
 
 ---
 
@@ -12,7 +12,7 @@
       filter_segment(list(c("a"), 1:3), "a")
     Condition
       Error in `filter_segment()`:
-      ! `input` must be a character vector or a list of character vectors.
+      ! `x` must be a character vector or a list of character vectors.
 
 ---
 

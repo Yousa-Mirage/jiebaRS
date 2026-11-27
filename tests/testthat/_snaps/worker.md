@@ -192,7 +192,7 @@
       segment("测试", seg)
     Condition
       Error in `segment()`:
-      ! `jiebar` is no longer a usable worker.
+      ! `worker` is no longer a usable worker.
       x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
       i Workers cannot be serialized; create a new one with `worker()`.
 
@@ -202,7 +202,7 @@
       segment(c("测试", "文本"), seg)
     Condition
       Error in `segment()`:
-      ! `jiebar` is no longer a usable worker.
+      ! `worker` is no longer a usable worker.
       x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
       i Workers cannot be serialized; create a new one with `worker()`.
 
@@ -212,7 +212,7 @@
       tagging("测试", tagger)
     Condition
       Error in `tagging()`:
-      ! `jiebar` is no longer a usable worker.
+      ! `worker` is no longer a usable worker.
       x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
       i Workers cannot be serialized; create a new one with `worker()`.
 
@@ -222,7 +222,7 @@
       keywords("测试文本", keys)
     Condition
       Error in `keywords()`:
-      ! `jiebar` is no longer a usable worker.
+      ! `worker` is no longer a usable worker.
       x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
       i Workers cannot be serialized; create a new one with `worker()`.
 
@@ -232,7 +232,7 @@
       textrank("测试文本", ranker)
     Condition
       Error in `textrank()`:
-      ! `jiebar` is no longer a usable worker.
+      ! `worker` is no longer a usable worker.
       x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
       i Workers cannot be serialized; create a new one with `worker()`.
 

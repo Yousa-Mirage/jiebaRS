@@ -107,7 +107,7 @@ test_that("textrank never returns whitespace", {
 test_that("textrank batch output matches per-document extraction", {
   ranker <- worker(type = "textrank", topn = 3)
   docs <- c(textrank_text, "北京烤鸭真好吃，北京烤鸭", "")
-  singles <- lapply(docs, textrank, jiebar = ranker)
+  singles <- lapply(docs, textrank, worker = ranker)
 
   expect_identical(textrank(docs, ranker), singles)
   expect_identical(textrank(docs, ranker, batch = "list"), singles)
@@ -116,18 +116,18 @@ test_that("textrank batch output matches per-document extraction", {
 
   expect_identical(
     textrank(docs, ranker, format = "data.frame"),
-    lapply(docs, textrank, jiebar = ranker, format = "data.frame")
+    lapply(docs, textrank, worker = ranker, format = "data.frame")
   )
   expect_identical(
     textrank(docs, ranker, format = "legacy"),
-    lapply(docs, textrank, jiebar = ranker, format = "legacy")
+    lapply(docs, textrank, worker = ranker, format = "legacy")
   )
 })
 
 test_that("textrank flattens batch output", {
   ranker <- worker(type = "textrank", topn = 3)
   docs <- c(textrank_text, "北京烤鸭真好吃，北京烤鸭", "")
-  singles <- lapply(docs, textrank, jiebar = ranker)
+  singles <- lapply(docs, textrank, worker = ranker)
 
   expect_identical(
     textrank(docs, ranker, batch = "flatten"),
@@ -135,7 +135,7 @@ test_that("textrank flattens batch output", {
   )
   expect_identical(
     textrank(docs, ranker, format = "legacy", batch = "flatten"),
-    do.call(c, lapply(docs, textrank, jiebar = ranker, format = "legacy"))
+    do.call(c, lapply(docs, textrank, worker = ranker, format = "legacy"))
   )
 
   flat <- textrank(docs, ranker, format = "data.frame", batch = "flatten")
@@ -171,7 +171,7 @@ test_that("textrank batch applies the worker's symbol setting", {
     ranker <- worker(type = "textrank", topn = 3, symbol = symbol)
     expect_identical(
       textrank(docs, ranker),
-      lapply(docs, textrank, jiebar = ranker)
+      lapply(docs, textrank, worker = ranker)
     )
   }
 })

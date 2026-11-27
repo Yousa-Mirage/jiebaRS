@@ -4,18 +4,28 @@
 \alias{segment_batch}
 \title{Segment a batch of strings}
 \usage{
-segment_batch(texts, jiebar, ..., batch = c("list", "data.frame", "flatten"))
+segment_batch(
+  x,
+  worker,
+  ...,
+  batch = c("list", "data.frame", "flatten"),
+  texts = deprecated(),
+  jiebar = deprecated()
+)
 }
 \arguments{
-\item{texts}{A character vector of strings to segment.}
+\item{x}{A character vector of strings to segment.}
 
-\item{jiebar}{A \code{jieba_worker} object.}
+\item{worker}{A \code{jieba_worker} object.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
 \code{batch} are supplied with explicit names.}
 
 \item{batch}{Batch aggregation mode. Must be one of \code{"list"},
 \code{"data.frame"}, or \code{"flatten"}. The default is \code{"list"}.}
+
+\item{texts, jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x} and \code{worker}
+instead.}
 }
 \value{
 Segmented tokens in the requested aggregation form.
@@ -26,7 +36,7 @@ Convenience wrapper around \code{\link[=segment]{segment()}} for multi-string in
 }
 \details{
 \code{segment_batch()} is a convenience wrapper around \code{\link[=segment]{segment()}} for explicit
-batch processing. It always treats \code{texts} as multi-string input. The
+batch processing. It always treats \code{x} as multi-string input. The
 returned object depends on \code{batch}:
 \itemize{
 \item \code{"list"}: one character vector per input string.

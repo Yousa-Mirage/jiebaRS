@@ -38,7 +38,7 @@
       tagging("测试", segmenter)
     Condition
       Error in `tagging()`:
-      ! `jiebar` must be a <jieba_tagger> object created with `worker(type = "tag")`.
+      ! `worker` must be a <jieba_tagger> object created with `worker(type = "tag")`.
 
 ---
 
@@ -46,7 +46,7 @@
       tagging(NA_character_, tagger)
     Condition
       Error in `tagging()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 ---
 

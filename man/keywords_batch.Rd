@@ -5,17 +5,19 @@
 \title{Extract keywords from a batch of strings}
 \usage{
 keywords_batch(
-  texts,
-  jiebar,
+  x,
+  worker,
   ...,
   format = c("vector", "data.frame", "legacy"),
-  batch = c("list", "flatten")
+  batch = c("list", "flatten"),
+  texts = deprecated(),
+  jiebar = deprecated()
 )
 }
 \arguments{
-\item{texts}{A non-empty character vector to analyze.}
+\item{x}{A non-empty character vector to analyze.}
 
-\item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
+\item{worker}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
 \code{format} and \code{batch} are supplied with explicit names.}
@@ -24,6 +26,9 @@ keywords_batch(
 \code{"data.frame"}, or \code{"legacy"}.}
 
 \item{batch}{Aggregation mode. Must be one of \code{"list"} or \code{"flatten"}.}
+
+\item{texts, jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x} and \code{worker}
+instead.}
 }
 \value{
 Keyword results in the requested format.

@@ -9,6 +9,14 @@
 - 移除了 `worker()` 中已弃用的 `bylines` 参数和 `segment()` 中已弃用的 `mod`
   参数。此前传入它们会被忽略，现在则会报错。
 
+### 弃用
+
+- 统一了参数名：`segment()`、`tagging()`、`keywords()`、`textrank()` 及其
+  `_batch()` 和 `_df()` 版本的第一个参数统一为 `x`，worker 参数统一为 `worker`；
+  `filter_segment()` 的 `input` 也改为 `x`。
+- 旧参数名 `code`、`texts`、`input` 和 `jiebar` 仍然可用，但会给出弃用警告，
+  将在未来版本中移除。按位置调用（如 `segment(text, seg)`）不受影响。
+
 ### 新增
 
 - `keywords()` 和 `textrank()` 现在支持多个字符串的并行批量提取，每个字符串作为
@@ -50,6 +58,16 @@
 - The deprecated `bylines` argument of `worker()` and `mod` argument of
   `segment()` has been removed. Previously, passing these in would result in
   them being ignored; now, it will trigger an error.
+
+### Deprecations
+
+- Argument names are now consistent: the first argument of `segment()`,
+  `tagging()`, `keywords()`, `textrank()`, and their `_batch()` and `_df()`
+  variants is `x`, and the worker argument is `worker`; `filter_segment()`'s
+  `input` is now `x` as well.
+- The old names `code`, `texts`, `input`, and `jiebar` still work but give a
+  deprecation warning, and will be removed in a future release. Positional calls
+  such as `segment(text, seg)` are unaffected.
 
 ### New features
 

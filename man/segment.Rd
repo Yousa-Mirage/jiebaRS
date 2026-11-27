@@ -4,18 +4,28 @@
 \alias{segment}
 \title{Segment text with a jieba worker}
 \usage{
-segment(code, jiebar, ..., batch = c("list", "data.frame", "flatten"))
+segment(
+  x,
+  worker,
+  ...,
+  batch = c("list", "data.frame", "flatten"),
+  code = deprecated(),
+  jiebar = deprecated()
+)
 }
 \arguments{
-\item{code}{A character vector to segment.}
+\item{x}{A character vector to segment.}
 
-\item{jiebar}{A \code{jieba_worker} object.}
+\item{worker}{A \code{jieba_worker} object.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
 \code{batch} are supplied with explicit names.}
 
 \item{batch}{Batch aggregation mode for \strong{multi-string input}. Must be
 one of \code{"list"}, \code{"data.frame"}, or \code{"flatten"}. The default is \code{"list"}.}
+
+\item{code, jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x} and \code{worker}
+instead.}
 }
 \value{
 Segmented tokens in the requested aggregation form.

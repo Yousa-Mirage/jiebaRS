@@ -4,10 +4,10 @@
 \alias{filter_segment}
 \title{Filter segmentation results}
 \usage{
-filter_segment(input, filter_words, ..., keep_na = TRUE)
+filter_segment(x, filter_words, ..., keep_na = TRUE, input = deprecated())
 }
 \arguments{
-\item{input}{A character vector or a list of character vectors.}
+\item{x}{A character vector or a list of character vectors.}
 
 \item{filter_words}{A character vector of words to remove.}
 
@@ -16,9 +16,12 @@ filter_segment(input, filter_words, ..., keep_na = TRUE)
 
 \item{keep_na}{Whether to keep \code{NA} values in the returned result. The
 default \code{TRUE} matches \code{jiebaR::filter_segment()}.}
+
+\item{input}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x}
+instead.}
 }
 \value{
-An object with the same shape as \code{input}, with matching words
+An object with the same shape as \code{x}, with matching words
 removed.
 }
 \description{

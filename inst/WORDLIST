@@ -2,6 +2,7 @@ BCD
 BDICT
 BOM
 Changelog
+Deprecations
 IDF
 Jaccard
 Jieba
@@ -19,6 +20,7 @@ extendr
 ideographic
 jieba
 jiebaR
+lifecycle
 messense
 pak
 qinwf

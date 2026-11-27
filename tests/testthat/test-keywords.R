@@ -175,7 +175,7 @@ test_that("keywords never returns whitespace", {
 test_that("keywords batch output matches per-document extraction", {
   keys <- worker(type = "keywords", topn = 3)
   docs <- c(keyword_text, "北京烤鸭真好吃，北京烤鸭", "")
-  singles <- lapply(docs, keywords, jiebar = keys)
+  singles <- lapply(docs, keywords, worker = keys)
 
   expect_identical(keywords(docs, keys), singles)
   expect_identical(keywords(docs, keys, batch = "list"), singles)
@@ -184,18 +184,18 @@ test_that("keywords batch output matches per-document extraction", {
 
   expect_identical(
     keywords(docs, keys, format = "data.frame"),
-    lapply(docs, keywords, jiebar = keys, format = "data.frame")
+    lapply(docs, keywords, worker = keys, format = "data.frame")
   )
   expect_identical(
     keywords(docs, keys, format = "legacy"),
-    lapply(docs, keywords, jiebar = keys, format = "legacy")
+    lapply(docs, keywords, worker = keys, format = "legacy")
   )
 })
 
 test_that("keywords flattens batch output", {
   keys <- worker(type = "keywords", topn = 3)
   docs <- c(keyword_text, "北京烤鸭真好吃，北京烤鸭", "")
-  singles <- lapply(docs, keywords, jiebar = keys)
+  singles <- lapply(docs, keywords, worker = keys)
 
   expect_identical(
     keywords(docs, keys, batch = "flatten"),
@@ -203,7 +203,7 @@ test_that("keywords flattens batch output", {
   )
   expect_identical(
     keywords(docs, keys, format = "legacy", batch = "flatten"),
-    do.call(c, lapply(docs, keywords, jiebar = keys, format = "legacy"))
+    do.call(c, lapply(docs, keywords, worker = keys, format = "legacy"))
   )
 
   flat <- keywords(docs, keys, format = "data.frame", batch = "flatten")
@@ -239,7 +239,7 @@ test_that("keywords batch applies the worker's symbol setting", {
     keys <- worker(type = "keywords", topn = 3, symbol = symbol)
     expect_identical(
       keywords(docs, keys),
-      lapply(docs, keywords, jiebar = keys)
+      lapply(docs, keywords, worker = keys)
     )
   }
 })

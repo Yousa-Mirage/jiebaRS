@@ -5,17 +5,19 @@
 \title{Tag text with a jiebaRS worker}
 \usage{
 tagging(
-  code,
-  jiebar,
+  x,
+  worker,
   ...,
   format = c("vector", "data.frame", "legacy"),
-  batch = c("list", "flatten")
+  batch = c("list", "flatten"),
+  code = deprecated(),
+  jiebar = deprecated()
 )
 }
 \arguments{
-\item{code}{A non-empty character vector to tag.}
+\item{x}{A non-empty character vector to tag.}
 
-\item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "tag")}.}
+\item{worker}{A \code{jieba_worker} object created with \code{worker(type = "tag")}.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
 \code{format} and \code{batch} are supplied with explicit names.}
@@ -25,6 +27,9 @@ tagging(
 
 \item{batch}{Aggregation mode for multi-string input. Must be one of
 \code{"list"} or \code{"flatten"}.}
+
+\item{code, jiebar}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{x} and \code{worker}
+instead.}
 }
 \value{
 Tagging results in the requested format.
@@ -51,7 +56,7 @@ one huge string. In the same release benchmarks, the best results appeared
 around \strong{32 to 128 chunks}, while much finer splitting still helped but was
 no longer optimal.
 
-When \code{code} contains multiple strings, \code{batch} controls how the per-string
+When \code{x} contains multiple strings, \code{batch} controls how the per-string
 results are aggregated:
 \itemize{
 \item \code{"list"}: one single-string result per input string.

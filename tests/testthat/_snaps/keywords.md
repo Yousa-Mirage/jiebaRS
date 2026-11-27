@@ -63,7 +63,7 @@
       keywords(5, keys_worker)
     Condition
       Error in `keywords()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 ---
 
@@ -71,7 +71,7 @@
       keywords(keyword_text, worker(type = "mix"))
     Condition
       Error in `keywords()`:
-      ! `jiebar` must be a <jieba_keywords> object created with `worker(type = "keywords")`.
+      ! `worker` must be a <jieba_keywords> object created with `worker(type = "keywords")`.
 
 # keywords batch snapshots invalid inputs
 
@@ -79,7 +79,7 @@
       keywords(c("北京", NA), keys)
     Condition
       Error in `keywords()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 ---
 
@@ -87,7 +87,7 @@
       keywords(character(), keys)
     Condition
       Error in `keywords()`:
-      ! `code` must be a non-empty character vector without missing values.
+      ! `x` must be a non-empty character vector without missing values.
 
 ---
 
