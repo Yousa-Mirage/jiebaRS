@@ -109,6 +109,13 @@ test_that("tagging rejects an invalid batch value", {
     tagging(input, tagger, batch = "data.frame"),
     error = TRUE
   )
+  expect_snapshot_warning(
+    tagging("这是一个测试", tagger, batch = "flatten")
+  )
+  expect_identical(
+    suppressWarnings(tagging("这是一个测试", tagger, batch = "flatten")),
+    tagging("这是一个测试", tagger)
+  )
 })
 
 test_that("tagging snapshots invalid inputs", {

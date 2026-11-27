@@ -28,13 +28,17 @@
       Error in `tagging()`:
       ! `batch` must be one of "list" or "flatten", not "data.frame".
 
+---
+
+    `batch` is not used for single-string input.
+
 # tagging snapshots invalid inputs
 
     Code
       tagging("测试", segmenter)
     Condition
       Error in `tagging()`:
-      ! `jiebar` must be a `jieba_tagger` object created with `worker(type = "tag")`.
+      ! `jiebar` must be a <jieba_tagger> object created with `worker(type = "tag")`.
 
 ---
 

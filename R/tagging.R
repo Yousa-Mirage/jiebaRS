@@ -70,13 +70,13 @@ tagging <- function(
 
   if (!inherits(jiebar, "jieba_tagger")) {
     cli::cli_abort(
-      r"(`jiebar` must be a `jieba_tagger` object created with `worker(type = "tag")`.)"
+      '{.arg jiebar} must be a {.cls jieba_tagger} object created with {.code worker(type = "tag")}.'
     )
   }
 
   if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
     cli::cli_abort(
-      "`code` must be a non-empty character vector without missing values."
+      "{.arg code} must be a non-empty character vector without missing values."
     )
   }
 
@@ -86,6 +86,12 @@ tagging <- function(
   code <- symbol_handle(code, jiebar$config$symbol)
 
   is_single <- length(code) == 1L
+
+  if (is_single && !missing(batch)) {
+    cli::cli_warn(
+      "{.arg batch} is not used for single-string input."
+    )
+  }
 
   result <- if (is_single) {
     tagging_worker(code[[1]], jiebar$ptr)

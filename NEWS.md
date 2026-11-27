@@ -9,6 +9,7 @@
 - `count_ngrams()` 现在会跳过包含 `NA` token 的 n-gram，不再生成 `"a NA"`。
 - `get_idf(path = ...)` 遇到含空白字符的词时会报错，避免写出无法被
   `worker(idf = ...)` 读取的 IDF 文件。
+- `tagging()` 对单个字符串输入也会校验 `batch` 参数，与 `segment()` 保持一致。
 
 ## Changelog
 
@@ -22,6 +23,8 @@
   producing terms such as `"a NA"`.
 - `get_idf(path = ...)` now errors on words containing whitespace instead of
   writing an IDF file that `worker(idf = ...)` cannot read.
+- `tagging()` now validates `batch` for single-string input as well, matching
+  `segment()`.
 
 # jiebaRS 0.3.1
 
