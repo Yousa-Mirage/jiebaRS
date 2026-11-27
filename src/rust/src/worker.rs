@@ -19,6 +19,7 @@ pub struct WorkerConfig<'a> {
     pub top_n: u32,
     pub min_keyword_length: u32,
     pub stop_words: Vec<String>,
+    pub keep_symbols: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -66,6 +67,7 @@ pub struct JiebaWorker {
     pub stop_words: AHashSet<String>,
     pub keyword_extractor: Option<TfIdf>,
     pub textrank_extractor: Option<TextRank>,
+    pub keep_symbols: bool,
 }
 
 impl JiebaWorker {
@@ -80,6 +82,7 @@ impl JiebaWorker {
             top_n,
             min_keyword_length,
             stop_words,
+            keep_symbols,
         } = config;
 
         let family = WorkerFamily::from_type(worker_type)?;
@@ -178,6 +181,7 @@ impl JiebaWorker {
             stop_words,
             keyword_extractor,
             textrank_extractor,
+            keep_symbols,
         })
     }
 

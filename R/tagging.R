@@ -83,7 +83,6 @@ tagging <- function(
   format <- rlang::arg_match(format, c("vector", "data.frame", "legacy"))
 
   code <- enc2utf8(code)
-  code <- symbol_handle(code, jiebar$config$symbol)
 
   is_single <- length(code) == 1L
 

@@ -246,7 +246,8 @@ worker <- function(
         user_paths,
         topn,
         min_keyword_length,
-        stop_words
+        stop_words,
+        symbol
       ),
       type = type,
       config = list(

@@ -29,11 +29,14 @@ NULL
 #'   of Unicode scalar values in terms retained by keyword workers.
 #' @param stop_words Character vector of normalized UTF-8 stop words passed to
 #'   the native worker.
+#' @param keep_symbols Logical scalar. When `FALSE`, characters outside the
+#'   Unicode Letter, Mark, and Number categories are replaced with spaces
+#'   before text is processed.
 #'
 #' @return A native `JiebaWorker` handle.
 #' @noRd
 #' @keywords internal
-new_worker <- function(worker_type, use_hmm, hmm_model, idf_path, dict_path, user_paths, top_n, min_keyword_length, stop_words) .Call(wrap__new_worker, worker_type, use_hmm, hmm_model, idf_path, dict_path, user_paths, top_n, min_keyword_length, stop_words)
+new_worker <- function(worker_type, use_hmm, hmm_model, idf_path, dict_path, user_paths, top_n, min_keyword_length, stop_words, keep_symbols) .Call(wrap__new_worker, worker_type, use_hmm, hmm_model, idf_path, dict_path, user_paths, top_n, min_keyword_length, stop_words, keep_symbols)
 
 #' Check whether a native worker handle still points to a live worker.
 #'

@@ -2,12 +2,14 @@ mod cidian;
 mod file_reader;
 mod keywords;
 mod segment;
+mod symbol;
 mod tag;
 mod user_dict;
 mod worker;
 
 use extendr_api::Result;
 use extendr_api::prelude::*;
+use symbol::{prepare_text, prepare_texts};
 use worker::{JiebaWorker, WorkerConfig};
 
 /// Create an internal native jieba worker.
@@ -34,6 +36,9 @@ use worker::{JiebaWorker, WorkerConfig};
 ///   of Unicode scalar values in terms retained by keyword workers.
 /// @param stop_words Character vector of normalized UTF-8 stop words passed to
 ///   the native worker.
+/// @param keep_symbols Logical scalar. When `FALSE`, characters outside the
+///   Unicode Letter, Mark, and Number categories are replaced with spaces
+///   before text is processed.
 ///
 /// @return A native `JiebaWorker` handle.
 /// @noRd
@@ -50,6 +55,7 @@ fn new_worker(
     top_n: u32,
     min_keyword_length: u32,
     stop_words: Vec<String>,
+    keep_symbols: bool,
 ) -> Result<JiebaWorker> {
     JiebaWorker::new(WorkerConfig {
         worker_type,
@@ -61,6 +67,7 @@ fn new_worker(
         top_n,
         min_keyword_length,
         stop_words,
+        keep_symbols,
     })
 }
 
@@ -98,7 +105,8 @@ fn worker_ptr_is_valid(ptr: Robj) -> bool {
 /// @keywords internal
 #[extendr]
 fn segment_worker(text: &str, worker: &JiebaWorker) -> Result<Strings> {
-    let tokens = worker.segment_text(text)?;
+    let text = prepare_text(text, worker.keep_symbols);
+    let tokens = worker.segment_text(&text)?;
     Ok(Strings::from_values(tokens))
 }
 
@@ -116,8 +124,10 @@ fn segment_worker(text: &str, worker: &JiebaWorker) -> Result<Strings> {
 #[extendr]
 fn segment_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
     let texts_vec: Vec<&str> = texts.iter().map(|s| s.as_ref()).collect();
+    let prepared = prepare_texts(&texts_vec, worker.keep_symbols);
+    let prepared: Vec<&str> = prepared.iter().map(AsRef::as_ref).collect();
     let results = worker
-        .segment_texts(&texts_vec)?
+        .segment_texts(&prepared)?
         .into_iter()
         .map(Strings::from_values);
     Ok(List::from_values(results))
@@ -136,7 +146,8 @@ fn segment_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
 /// @keywords internal
 #[extendr]
 fn tagging_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
-    let records = worker.tag_text(text)?;
+    let text = prepare_text(text, worker.keep_symbols);
+    let records = worker.tag_text(&text)?;
     Ok(list!(
         term = Strings::from_values(records.iter().map(|record| record.word)),
         tag = Strings::from_values(records.iter().map(|record| record.tag))
@@ -158,7 +169,9 @@ fn tagging_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
 #[extendr]
 fn tagging_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
     let texts_vec: Vec<&str> = texts.iter().map(|s| s.as_ref()).collect();
-    let results = worker.tag_texts(&texts_vec)?;
+    let prepared = prepare_texts(&texts_vec, worker.keep_symbols);
+    let prepared: Vec<&str> = prepared.iter().map(AsRef::as_ref).collect();
+    let results = worker.tag_texts(&prepared)?;
     let values = results.into_iter().map(|records| {
         list!(
             term = Strings::from_values(records.iter().map(|record| record.word)),
@@ -182,7 +195,8 @@ fn tagging_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
 /// @keywords internal
 #[extendr]
 fn keywords_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
-    let records = worker.extract_keywords(text)?;
+    let text = prepare_text(text, worker.keep_symbols);
+    let records = worker.extract_keywords(&text)?;
     Ok(list!(
         keyword = Strings::from_values(records.iter().map(|record| &record.keyword)),
         weight = Doubles::from_values(records.iter().map(|record| record.weight))
@@ -203,7 +217,8 @@ fn keywords_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
 /// @keywords internal
 #[extendr]
 fn textrank_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
-    let records = worker.extract_textrank(text)?;
+    let text = prepare_text(text, worker.keep_symbols);
+    let records = worker.extract_textrank(&text)?;
     Ok(list!(
         keyword = Strings::from_values(records.iter().map(|record| &record.keyword)),
         weight = Doubles::from_values(records.iter().map(|record| record.weight))

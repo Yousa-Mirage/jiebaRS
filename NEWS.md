@@ -12,9 +12,10 @@
 - `get_idf(path = ...)` 遇到含空白字符的词时会报错，避免写出无法被
   `worker(idf = ...)` 读取的 IDF 文件。
 - `tagging()` 对单个字符串输入也会校验 `batch` 参数，与 `segment()` 保持一致。
-- `get_idf()` 在文档数量较多时显著提速（2 万篇文档从约 19 秒降至 0.1 秒以内）。
 - 通过 `saveRDS()`/`readRDS()`、`save()`/`load()` 或保存的工作空间恢复的 worker
   现在会给出清晰的错误信息，提示重新创建 worker；`print()` 也会标注其已失效。
+- `get_idf()` 在文档数量较多时显著提速（2 万篇文档从约 19 秒降至 0.1 秒以内）。
+- `symbol = FALSE` 时的符号预处理改为在 Rust 中并行完成；批量分词提速约 2 倍。
 
 ## Changelog
 
@@ -33,11 +34,13 @@
   writing an IDF file that `worker(idf = ...)` cannot read.
 - `tagging()` now validates `batch` for single-string input as well, matching
   `segment()`.
-- `get_idf()` is much faster on many documents (20,000 documents went from
-  about 19 seconds to under 0.1 seconds).
 - Workers restored by `saveRDS()`/`readRDS()`, `save()`/`load()`, or a saved
   workspace now fail with a clear error asking you to create a new worker, and
   `print()` marks them as invalid.
+- `get_idf()` is much faster on many documents (20,000 documents went from
+  about 19 seconds to under 0.1 seconds).
+- Symbol preprocessing for `symbol = FALSE` now runs in parallel in Rust
+  instead of R's `gsub()`; batch segmentation is about 2x faster.
 
 # jiebaRS 0.3.1
 

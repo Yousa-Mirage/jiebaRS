@@ -86,7 +86,6 @@ segment <- function(
   batch <- if (!missing(batch)) rlang::arg_match(batch) else "list"
 
   code <- enc2utf8(code)
-  code <- symbol_handle(code, jiebar$config$symbol)
 
   if (length(code) == 1L) {
     return(segment_worker(code[[1]], worker_ptr(jiebar)))

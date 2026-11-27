@@ -1,13 +1,3 @@
-# Internal helper for applying a single, package-wide symbol preprocessing step
-# before calling the Rust backend.
-symbol_handle <- function(x, symbol) {
-  if (isTRUE(symbol)) {
-    return(x)
-  }
-
-  gsub(r"([^\p{L}\p{M}\p{N}])", " ", x, perl = TRUE)
-}
-
 normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   if (is.null(stop_word) && is.null(stop_word_file)) {
     return(character())
