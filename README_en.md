@@ -7,14 +7,15 @@
 
 <!-- badges: start -->
 
+[![GitHub
+Stars](https://img.shields.io/github/stars/Yousa-Mirage/jiebaRS?style=social)](https://github.com/Yousa-Mirage/jiebaRS)
 [![CRAN
 status](https://www.r-pkg.org/badges/version/jiebaRS)](https://CRAN.R-project.org/package=jiebaRS)
 [![R-universe
 version](https://Yousa-Mirage.r-universe.dev/jiebaRS/badges/version)](https://Yousa-Mirage.r-universe.dev/jiebaRS)
-[![GitHub
-Stars](https://img.shields.io/github/stars/Yousa-Mirage/jiebaRS?style=social)](https://github.com/Yousa-Mirage/jiebaRS)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 <!-- badges: end -->
 
 [简体中文](https://yousa-mirage.github.io/jiebaRS/index.html) \|
@@ -61,10 +62,10 @@ install.packages("jiebaRS")
 A prebuilt binary is hosted on R-universe and R-multiverse:
 
 ``` r
+# From R-universe
 install.packages("jiebaRS", repos = "https://yousa-mirage.r-universe.dev")
-```
 
-``` r
+# From R-multiverse
 install.packages("jiebaRS", repos = "https://community.r-multiverse.org")
 ```
 
@@ -202,8 +203,8 @@ textrank_df(text, ranker)
 
 ### Custom Dictionaries
 
-Load a custom **main dictionary** (`dict` — replaces the embedded
-dictionary) or a **user dictionary** (`user` — appends to the main
+Load a custom **main dictionary** (`dict` replaces the embedded
+dictionary) or a **user dictionary** (`user` appends to the main
 dictionary). Both files use the line format: `word [freq] [tag]`.
 
 ``` r

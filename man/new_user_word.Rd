@@ -18,7 +18,8 @@ add_word(worker, words, ..., tags = "n", freq = NULL)
 \code{tags} and \code{freq} are supplied with explicit names.}
 
 \item{tags}{A single tag or a character vector of tags. Defaults to \code{"n"}
-for each supplied word. \code{NA} values are allowed and will be interpreted as missing tags.}
+for each supplied word. \code{NA} values are allowed and will be interpreted as
+missing tags.}
 
 \item{freq}{Optional positive integer frequency or integer vector of
 frequencies. Defaults to \code{NULL}. \code{NA} values are allowed and will be

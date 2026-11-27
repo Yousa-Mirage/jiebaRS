@@ -1,7 +1,7 @@
 BCD
 BDICT
 BOM
-DeepWiki
+Changelog
 IDF
 Jaccard
 Jieba
@@ -16,6 +16,7 @@ TF
 TextRank
 cppjieba
 extendr
+ideographic
 jieba
 jiebaR
 messense

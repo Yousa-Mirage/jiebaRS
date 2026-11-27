@@ -7,14 +7,15 @@
 
 <!-- badges: start -->
 
+[![GitHub
+Stars](https://img.shields.io/github/stars/Yousa-Mirage/jiebaRS?style=social)](https://github.com/Yousa-Mirage/jiebaRS)
 [![CRAN
 status](https://www.r-pkg.org/badges/version/jiebaRS)](https://CRAN.R-project.org/package=jiebaRS)
 [![R-universe
 version](https://Yousa-Mirage.r-universe.dev/jiebaRS/badges/version)](https://Yousa-Mirage.r-universe.dev/jiebaRS)
-[![GitHub
-Stars](https://img.shields.io/github/stars/Yousa-Mirage/jiebaRS?style=social)](https://github.com/Yousa-Mirage/jiebaRS)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 <!-- badges: end -->
 
 [简体中文](https://yousa-mirage.github.io/jiebaRS/index.html) \|
@@ -23,17 +24,17 @@ MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.or
 </div>
 
 **jiebaRS** 是 [jiebaR](https://github.com/qinwf/jiebaR) 的 Rust
-后端替代实现， 用于中文分词、词性标注和关键词提取。它使用
-[jieba-rs](https://github.com/messense/jieba-rs) 作为分词引擎，
-带来了现代化的性能与可维护性。
+后端替代实现，用于中文分词、词性标注和关键词提取。它使用
+[jieba-rs](https://github.com/messense/jieba-rs)
+作为分词引擎，带来了现代化的性能与可维护性。
 
 多年前，[qinwf](https://github.com/qinwf) 基于 cppjieba 创建了
 jiebaR，长期以来一直是 R 语言中文分词的首选工具。然而，qinwf 已停止维护
 jiebaR，并且 jiebaR 已被
-[CRAN](https://CRAN.R-project.org/package=jiebaR) 移除，
-无法直接安装。这给 R
+[CRAN](https://CRAN.R-project.org/package=jiebaR)
+移除，无法直接安装。这给 R
 语言的教学与研究带来了不便和困扰。因此，基于功能完善、性能出色、
-持续维护的 Rust jieba-rs crate， 我开发了 **jiebaRS**，为 R
+持续维护的 Rust jieba-rs crate，我开发了 **jiebaRS**，为 R
 用户提供一个现代化、易用的中文分词工具， 并尽可能保持与原 jiebaR API
 的兼容性。
 
@@ -56,10 +57,10 @@ install.packages("jiebaRS")
 R-universe 和 R-multiverse 上提供了预编译的二进制包：
 
 ``` r
+# R-universe
 install.packages("jiebaRS", repos = "https://yousa-mirage.r-universe.dev")
-```
 
-``` r
+# R-multiverse
 install.packages("jiebaRS", repos = "https://community.r-multiverse.org")
 ```
 
@@ -90,7 +91,7 @@ segment("南京市长江大桥", cutter)
 ```
 
 批量分词支持多个字符串，通过 `batch`
-参数控制聚合方式。当输入多于一个字符串时， 会自动并行分词，速度远超
+参数控制聚合方式。当输入多于一个字符串时，会自动并行分词，速度远超
 jiebaR。
 
 ``` r
@@ -122,8 +123,8 @@ segment_batch(texts, cutter, batch = "data.frame")
 #> 8      2     聪明
 ```
 
-如果你想对一段很长的文本进行并行分词，可以先将其拆分为 32~128 个片段，
-再使用 `segment_batch()`。
+如果你想对一段很长的文本进行并行分词，可以先将其拆分为 32~128
+个片段，再使用 `segment_batch()`。
 
 ### 词性标注
 
@@ -195,8 +196,7 @@ textrank_df(text, ranker)
 
 ### 自定义词典
 
-加载自定义**主词典**（`dict` — 替换内置词典）或**用户词典** （`user` —
-追加到主词典）。两个文件都使用如下行格式：`word [freq] [tag]`。
+加载自定义**主词典**（`dict`，替换内置词典）或**用户词典**（`user`，追加到主词典）。两个文件都使用如下行格式：`word [freq] [tag]`。
 
 ``` r
 # 用户词典：向默认词典添加新词
@@ -311,8 +311,8 @@ count_ngrams(tokens, n = 1:2, format = "vector")
 ## 与 jiebaR 的比较
 
 jiebaRS 与 jiebaR 都基于 jieba 的分词算法，但在 Rust 后端（jieba-rs）和
-C++ 后端
-（cppjieba）的实现上不可避免地存在细微差异。以下是使用《围城》和《红楼梦》全文作为测试语料的实测结果。
+C++
+后端（cppjieba）的实现上不可避免地存在细微差异。以下是使用《围城》和《红楼梦》全文作为测试语料的实测结果。
 
 ### 分词结果相似度
 
@@ -323,8 +323,8 @@ C++ 后端
 
 两份分词结果的词元总数接近（差异在 0.2%
 以内），词条表重叠度较高。主要差异来自部分专有名词的切分粒度不同（如
-jiebaRS 将主角名 “鸿渐” 合并为一个词，jiebaR 则切为 “鸿” +
-“渐”），以及未登录词的 HMM 推断边界存在少量差异。
+jiebaRS 将主角名 `"鸿渐"` 合并为一个词，jiebaR 则切为 `"鸿"` +
+`"渐"`），以及未登录词的 HMM 推断边界存在少量差异。
 
 ### 分词速度
 
@@ -335,8 +335,8 @@ jiebaRS 将主角名 “鸿渐” 合并为一个词，jiebaR 则切为 “鸿�
 | 《红楼梦》 | 单长文本    |         0.129 |        0.246 | 1.91x  |
 | 《红楼梦》 | 10 万句并行 |         0.639 |        4.601 | 7.20x  |
 
-单文本分词时 jiebaRS 约快 1.7 ~ 1.9 倍；当输入为大量短句并并行切分时，
-jiebaRS 可达 7 ~ 12 倍加速。
+单文本分词时 jiebaRS 约快 1.7 ~ 1.9
+倍；当输入为大量短句并并行切分时，jiebaRS 可达 7 ~ 12 倍加速。
 
 ## 致谢
 
@@ -344,8 +344,8 @@ jiebaRS 构建于以下开源项目的基础之上：
 
 - **[jieba-rs](https://github.com/messense/jieba-rs)**：messense
   及贡献者对 Jieba 引擎的 Rust 移植。
-- **[jiebaR](https://github.com/qinwf/jiebaR)**：qinwf 创建的原始 R 包，
-  jiebaRS 即为其替代实现。
+- **[jiebaR](https://github.com/qinwf/jiebaR)**：qinwf 创建的原始 R
+  包，jiebaRS 即为其替代实现。
 - **[extendr](https://github.com/extendr/extendr)**：extendr 团队让 Rust
   与 R 的互操作变得切实可行。
 - 更广泛的 **Rust** 与 **R** 社区。
