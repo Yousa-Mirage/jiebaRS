@@ -298,16 +298,52 @@ jiebaRS 与 jiebaR 都基于 jieba 的分词算法，但在 Rust 后端（jieba-
 
 两份分词结果的词元总数接近（差异在 0.2% 以内），词条表重叠度较高。主要差异来自部分专有名词的切分粒度不同（如 jiebaRS 将主角名 `"鸿渐"` 合并为一个词，jiebaR 则切为 `"鸿"` + `"渐"`），以及未登录词的 HMM 推断边界存在少量差异。
 
-### 分词速度
+### 速度
 
-  | 语料       | 输入模式    | jiebaRS（秒） | jiebaR（秒） | 加速比 |
-  | ---------- | ----------- | ------------: | -----------: | :----: |
-  | 《围城》   | 单长文本    |         0.039 |        0.065 | 1.66x  |
-  | 《围城》   | 10 万句并行 |         0.246 |        2.930 | 11.91x |
-  | 《红楼梦》 | 单长文本    |         0.129 |        0.246 | 1.91x  |
-  | 《红楼梦》 | 10 万句并行 |         0.639 |        4.601 | 7.20x  |
+以下是 jiebaRS 与 jiebaR 在《围城》和《红楼梦》全文上的实测耗时（中位数）。每种输入方式都恰好覆盖同一份全文：整本作为一个字符串、按段落拆分或按句子拆分。jiebaR 没有批量接口，只能逐条调用；jiebaRS 分别测试了同样逐条调用和一次批量调用（并行处理）两种方式。加速比均相对于 jiebaR。
 
-单文本分词时 jiebaRS 约快 1.7 \~ 1.9 倍；当输入为大量短句并并行切分时，jiebaRS 可达 7 \~ 12 倍加速。
+```{r}
+#| label: bench-speed
+#| echo: false
+
+bench <- read.csv("tools/bench/results.csv")
+bench_env <- read.csv("tools/bench/environment.csv")
+env <- stats::setNames(bench_env$value, bench_env$key)
+wide <- reshape(
+  bench[c("corpus", "task", "mode", "n_inputs", "implementation", "median_s", "speedup_vs_jiebaR")],
+  idvar = c("corpus", "task", "mode", "n_inputs"),
+  timevar = "implementation",
+  direction = "wide"
+)
+ms <- function(x) formatC(x * 1000, format = "f", digits = 1)
+times <- function(x) sprintf("%.1fx", x)
+span <- function(x) sprintf("%.1f–%.1f", min(x), max(x))
+is_whole <- wide$mode == "whole"
+batch <- wide$speedup_vs_jiebaR.jiebaRS_batch
+loop <- wide$speedup_vs_jiebaR.jiebaRS_loop
+corpus_zh <- c(weicheng = "《围城》", hongloumeng = "《红楼梦》")
+task_zh <- c(segment = "分词", tagging = "词性标注", keywords = "关键词提取")
+mode_zh <- c(whole = "整本", lines = "按段落", sentences = "按句子")
+knitr::kable(
+  data.frame(
+    语料 = corpus_zh[wide$corpus],
+    任务 = task_zh[wide$task],
+    输入 = sprintf("%s（%s 条）", mode_zh[wide$mode], formatC(wide$n_inputs, big.mark = ",", format = "d")),
+    `jiebaR（毫秒）` = ms(wide$median_s.jiebaR),
+    `jiebaRS 逐条（毫秒）` = ms(wide$median_s.jiebaRS_loop),
+    `jiebaRS 批量（毫秒）` = ms(wide$median_s.jiebaRS_batch),
+    逐条加速比 = times(loop),
+    批量加速比 = times(batch),
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  align = "lllrrrrr"
+)
+```
+
+整本单文本时，三项任务中 jiebaRS 均快约 `r span(batch[is_whole])` 倍；对多条文本使用批量调用时，借助并行处理可快 `r span(batch[!is_whole])` 倍。逐条调用时分词仍快 `r span(loop[!is_whole & wide$task == "segment"])` 倍，但词性标注和关键词提取每次调用的固定开销较高，在大量很短的输入上可能比 jiebaR 更慢（最低 `r times(min(loop))`）。因此处理多条文本时，建议一次传入整个字符向量。
+
+测试环境：`r env[["cpu"]]`（`r env[["cores"]]` 核），`r env[["os"]]`，`r env[["r"]]`，jiebaRS `r env[["jiebaRS"]]`，jiebaR `r env[["jiebaR"]]`，测于 `r env[["date"]]`。运行 `Rscript tools/bench/benchmark.R` 即可复现，结果保存在 `tools/bench/results.csv`。
 
 ## 致谢
 

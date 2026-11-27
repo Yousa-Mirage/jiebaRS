@@ -298,16 +298,52 @@ jiebaRS and jiebaR are both based on the jieba segmentation algorithm, but there
 
 The total token counts are close (within 0.2%), and the vocabularies overlap heavily. The main differences come from the different segmentation granularity of some proper nouns (e.g. jiebaRS merges the protagonist name "鸿渐" into a single word, while jiebaR splits it into "鸿" + "渐"), as well as minor differences in HMM-based OOV (out-of-vocabulary) boundary inference.
 
-### Segmentation Speed
+### Speed
 
-  | Corpus                   | Input mode                | jiebaRS (s) | jiebaR (s) | Speedup |
-  | ------------------------ | ------------------------- | ----------: | ---------: | :-----: |
-  | Fortress Besieged        | whole text                |       0.039 |      0.065 |  1.66x  |
-  | Fortress Besieged        | 100k sentences (parallel) |       0.246 |      2.930 | 11.91x  |
-  | Dream of the Red Chamber | whole text                |       0.129 |      0.246 |  1.91x  |
-  | Dream of the Red Chamber | 100k sentences (parallel) |       0.639 |      4.601 |  7.20x  |
+These are measured times (medians) for jiebaRS and jiebaR on the full texts of *Fortress Besieged* and *Dream of the Red Chamber*. Every input mode covers exactly the same text once: the whole novel as one string, split into paragraphs, or split into sentences. jiebaR has no batch API, so it is called once per string; jiebaRS is timed both that way and as one batch call, which is processed in parallel. Speedups are relative to jiebaR.
 
-For a single long text, jiebaRS is about 1.7 \~ 1.9x faster; when the input is many short sentences that are segmented in parallel, jiebaRS can reach 7 \~ 12x speedup.
+```{r}
+#| label: bench-speed
+#| echo: false
+
+bench <- read.csv("tools/bench/results.csv")
+bench_env <- read.csv("tools/bench/environment.csv")
+env <- stats::setNames(bench_env$value, bench_env$key)
+wide <- reshape(
+  bench[c("corpus", "task", "mode", "n_inputs", "implementation", "median_s", "speedup_vs_jiebaR")],
+  idvar = c("corpus", "task", "mode", "n_inputs"),
+  timevar = "implementation",
+  direction = "wide"
+)
+ms <- function(x) formatC(x * 1000, format = "f", digits = 1)
+times <- function(x) sprintf("%.1fx", x)
+span <- function(x) sprintf("%.1f–%.1f", min(x), max(x))
+is_whole <- wide$mode == "whole"
+batch <- wide$speedup_vs_jiebaR.jiebaRS_batch
+loop <- wide$speedup_vs_jiebaR.jiebaRS_loop
+corpus_en <- c(weicheng = "Fortress Besieged", hongloumeng = "Dream of the Red Chamber")
+task_en <- c(segment = "Segmentation", tagging = "POS tagging", keywords = "Keywords")
+mode_en <- c(whole = "Whole text", lines = "Paragraphs", sentences = "Sentences")
+knitr::kable(
+  data.frame(
+    Corpus = corpus_en[wide$corpus],
+    Task = task_en[wide$task],
+    Input = sprintf("%s (%s)", mode_en[wide$mode], formatC(wide$n_inputs, big.mark = ",", format = "d")),
+    `jiebaR (ms)` = ms(wide$median_s.jiebaR),
+    `jiebaRS per string (ms)` = ms(wide$median_s.jiebaRS_loop),
+    `jiebaRS batch (ms)` = ms(wide$median_s.jiebaRS_batch),
+    `Per-string speedup` = times(loop),
+    `Batch speedup` = times(batch),
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  align = "lllrrrrr"
+)
+```
+
+On a single long text, jiebaRS is about `r span(batch[is_whole])`x faster for all three tasks. On many strings, a batch call runs in parallel and is `r span(batch[!is_whole])`x faster. Called once per string, segmentation is still `r span(loop[!is_whole & wide$task == "segment"])`x faster, but tagging and keyword extraction have a higher fixed cost per call and can be slower than jiebaR on many very short inputs (down to `r times(min(loop))`). When processing many strings, pass the whole character vector in one call.
+
+Test environment: `r env[["cpu"]]` (`r env[["cores"]]` cores), `r env[["os"]]`, `r env[["r"]]`, jiebaRS `r env[["jiebaRS"]]`, jiebaR `r env[["jiebaR"]]`, measured on `r env[["date"]]`. Run `Rscript tools/bench/benchmark.R` to reproduce; the results are saved in `tools/bench/results.csv`.
 
 ## Acknowledgments
 
