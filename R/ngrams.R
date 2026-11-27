@@ -32,13 +32,24 @@
     return(character())
   }
 
+  na <- is.na(x)
+
   if (n == 1L) {
-    return(x)
+    return(x[!na])
   }
 
-  args <- lapply(seq_len(n), function(i) x[i:(len - n + i)])
+  windows <- lapply(seq_len(n), function(i) i:(len - n + i))
+  args <- lapply(windows, function(idx) x[idx])
   args$sep <- sep
-  do.call(paste, args)
+  ngrams <- do.call(paste, args)
+
+  if (!any(na)) {
+    return(ngrams)
+  }
+
+  # An n-gram is dropped if any of its tokens is missing.
+  has_na <- Reduce(`|`, lapply(windows, function(idx) na[idx]))
+  ngrams[!has_na]
 }
 
 .count_ngrams_df <- function(x, n, sep) {
@@ -88,6 +99,10 @@
 #' @details
 #' Use `n` to select one or more n-gram sizes, and `sep` to control how tokens
 #' are joined in the returned term labels.
+#'
+#' Missing tokens (`NA`) act as gaps: any n-gram that would include an `NA`
+#' token is skipped, so tokens on either side of a missing value are never
+#' joined.
 #'
 #' @param x A character vector of tokens or a list of character vectors.
 #' @param ... Must be empty. This enforces that optional arguments such as `n`,

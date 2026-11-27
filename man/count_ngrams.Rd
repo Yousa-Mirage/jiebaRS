@@ -44,6 +44,10 @@ element of a list of segmented character vectors.
 \details{
 Use \code{n} to select one or more n-gram sizes, and \code{sep} to control how tokens
 are joined in the returned term labels.
+
+Missing tokens (\code{NA}) act as gaps: any n-gram that would include an \code{NA}
+token is skipped, so tokens on either side of a missing value are never
+joined.
 }
 \examples{
 count_ngrams(c("\u6211", "\u7231", "R"), n = 2)

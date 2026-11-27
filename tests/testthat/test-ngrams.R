@@ -38,6 +38,29 @@ test_that("count_ngrams supports list input", {
   )
 })
 
+test_that("count_ngrams skips n-grams containing NA tokens", {
+  x <- c("a", "b", NA, "b", "c", "a", "b")
+
+  expect_identical(
+    count_ngrams(x, n = 1:3, sort = FALSE),
+    data.frame(
+      term = c("a", "b", "c", "a b", "b c", "c a", "b c a", "c a b"),
+      n = c(1L, 1L, 1L, 2L, 2L, 2L, 3L, 3L),
+      count = c(2L, 3L, 1L, 2L, 1L, 1L, 1L, 1L)
+    )
+  )
+
+  expect_identical(
+    count_ngrams(list(c(NA, "a"), c("a", NA_character_)), n = 2),
+    data.frame(term = character(), n = integer(), count = integer())
+  )
+
+  expect_identical(
+    count_ngrams(c(NA_character_, NA_character_), n = 1),
+    data.frame(term = character(), n = integer(), count = integer())
+  )
+})
+
 test_that("count_ngrams vector format uses raw term names", {
   expect_identical(
     count_ngrams(c("sd", "sd", "sd", "rd"), n = 2:3, sep = "", format = "vector"),
