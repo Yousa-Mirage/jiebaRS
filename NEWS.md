@@ -1,26 +1,22 @@
-# jiebaRS 0.3.2
+# jiebaRS 0.4.0
 
 ## 更新记录
 
 ### 破坏性变更
 
 - `textrank()` 的权重现在与 Python jieba 一样做归一化：最高的关键词权重为 1，
-  所有权重都在 (0, 1] 之间。此前返回的是乘以 1e10 的原始 TextRank 得分。
-  关键词及其顺序不变。
-- 移除了 `worker()` 中已弃用的 `bylines` 参数。该参数自 jiebaRS 起就不再有任何作用；
-  现在传入它会报错。请在 `segment()` 等函数中通过 `batch` 控制批量结果的聚合方式。
-- 移除了 `segment()` 中已弃用的 `mod` 参数。该参数此前会被忽略，现在传入它会报错。
-  如需其他分词模式，请创建对应类型的 worker，例如 `worker(type = "query")`；
-  词性标注请使用 `tagging()`。
+  所有权重都在 (0, 1] 之间。不改变关键词及其顺序。
+- 移除了 `worker()` 中已弃用的 `bylines` 参数和 `segment()` 中已弃用的 `mod`
+  参数。此前传入它们会被忽略，现在则会报错。
 
 ### 新增
 
-- `worker()` 和 `get_idf()` 在 `stop_word` 看起来像文件路径时会发出警告（例如以 `.txt`
-  结尾或指向一个已有文件）。jiebaR 中 `stop_word` 接收文件路径，而 jiebaRS 中它接收
-  停用词本身，文件路径应传给 `stop_word_file`。
 - `keywords()` 和 `textrank()` 现在支持多个字符串的并行批量提取，每个字符串作为
   一篇文档；新增 `keywords_batch()` 和 `textrank_batch()`。批量提取比逐个调用快
   约 7 倍。
+- `worker()` 和 `get_idf()` 在 `stop_word` 看起来像文件路径时会发出警告（例如以
+  `.txt` 结尾或指向一个已有文件）。jiebaR 中 `stop_word` 接收文件路径，而 jiebaRS
+  中它接收停用词本身，文件路径应传给 `stop_word_file`。
 
 ### 修复
 
@@ -49,27 +45,22 @@
 ### Breaking changes
 
 - `textrank()` weights are now normalized like Python jieba: the top keyword
-  has weight 1 and all weights are in (0, 1]. Previously the raw TextRank
-  scores multiplied by 1e10 were returned. Keywords and their order are
+  has weight 1 and all weights are in (0, 1]. Keywords and their order are
   unchanged.
-- The deprecated `bylines` argument of `worker()` has been removed. It has had
-  no effect in jiebaRS, and passing it is now an error. Use the `batch`
-  argument of `segment()` and related functions to control aggregation.
-- The deprecated `mod` argument of `segment()` has been removed. It was ignored,
-  and passing it is now an error. To segment in another mode, create a worker of
-  that type, such as `worker(type = "query")`; for part-of-speech tags, use
-  `tagging()`.
+- The deprecated `bylines` argument of `worker()` and `mod` argument of
+  `segment()` has been removed. Previously, passing these in would result in
+  them being ignored; now, it will trigger an error.
 
 ### New features
 
-- `worker()` and `get_idf()` now warn when `stop_word` looks like a file path,
-  for example when it ends in `.txt` or names an existing file. In jiebaR,
-  `stop_word` took a file path; in jiebaRS it takes the stop words themselves,
-  and a file path belongs in `stop_word_file`.
 - `keywords()` and `textrank()` now accept multiple strings, extracting keywords
   from each document in parallel, and the new `keywords_batch()` and
   `textrank_batch()` wrappers are available. Batch extraction is about 7x faster
   than calling the single-string version in a loop.
+- `worker()` and `get_idf()` now warn when `stop_word` looks like a file path,
+  for example when it ends in `.txt` or names an existing file. In jiebaR,
+  `stop_word` took a file path; in jiebaRS it takes the stop words themselves,
+  and a file path belongs in `stop_word_file`.
 
 ### Bug fixes
 
