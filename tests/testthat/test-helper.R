@@ -43,15 +43,13 @@ test_that("symbol handling is reused by segment", {
 })
 
 test_that("symbol = FALSE keeps Unicode letters, marks, and numbers", {
-  # "e" + combining acute (Mn), Greek letter + digit, enclosed letter (So,
-  # dropped) followed by numbers of category No and Nl (kept).
   expect_identical(
     segment(
-      c("cafe\u0301!", "\u03b22\uff1f", "\u24d0\u2460\u216b\u00bd"),
+      c("cafe\u0301!", "β2\uff1f", "ⓐ①Ⅻ½"),
       worker(),
       batch = "list"
     ),
-    list(c("cafe", "\u0301"), c("\u03b2", "2"), c("\u2460", "\u216b", "\u00bd"))
+    list(c("cafe", "\u0301"), c("β", "2"), c("①", "Ⅻ", "½"))
   )
 })
 
