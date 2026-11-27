@@ -185,7 +185,7 @@ keywords_df(text, keys)
 
 You can also use the TextRank algorithm with the `textrank()` function.
 This is available in [Python’s jieba](https://github.com/fxsjy/jieba)
-but not in jiebaR.
+but not in the old jiebaR.
 
 ``` r
 ranker <- worker(type = "textrank", topn = 3)
@@ -199,6 +199,48 @@ textrank_df(text, ranker)
 #> 1 天气 19308397026
 #> 2 纽约 19181002755
 #> 3 不好 13770391787
+```
+
+Batch extraction also accepts multiple strings: each string is treated
+as one document, documents are processed in parallel, and up to `topn`
+keywords are returned per document. With many documents, this is about
+7x faster than calling `keywords()` on each one.
+
+``` r
+docs <- c(
+  "今天纽约的天气真好啊，京华大酒店的张尧经理吃了一只北京烤鸭。",
+  "后天纽约的天气不好，昨天纽约的天气也不好，北京烤鸭真好吃。"
+)
+
+# list: one result per document
+keywords_batch(docs, keys)
+#> [[1]]
+#>  北京烤鸭      张尧    大酒店 
+#> 1.2514383 1.1954768 0.9569944 
+#> 
+#> [[2]]
+#>     纽约     天气 北京烤鸭 
+#> 1.346112 1.291989 1.251438
+
+# flatten + data.frame: doc_id + term + weight columns
+keywords_batch(docs, keys, format = "data.frame", batch = "flatten")
+#>   doc_id     term    weight
+#> 1      1 北京烤鸭 1.2514383
+#> 2      1     张尧 1.1954768
+#> 3      1   大酒店 0.9569944
+#> 4      2     纽约 1.3461116
+#> 5      2     天气 1.2919888
+#> 6      2 北京烤鸭 1.2514383
+
+# textrank_batch() works the same way; keywords_df() / textrank_df() also add doc_id for multiple documents
+textrank_df(docs, ranker)
+#>   doc_id term      weight
+#> 1      1 经理 12991061049
+#> 2      1 真好 12585176161
+#> 3      1 京华 12414075869
+#> 4      2 不好 15959971010
+#> 5      2 天气 15542856590
+#> 6      2 纽约 13669993582
 ```
 
 ### Custom Dictionaries

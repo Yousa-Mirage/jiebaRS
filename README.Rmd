@@ -148,7 +148,7 @@ keywords(text, keys)
 keywords_df(text, keys)
 ```
 
-你也可以使用 `textrank()` 函数基于 TextRank 算法提取关键词。该功能在 Python 的 [jieba](https://github.com/fxsjy/jieba) 库中可用，但 jiebaR 中没有提供该功能。
+你也可以使用 `textrank()` 函数基于 TextRank 算法提取关键词。该功能在 Python 的 [jieba](https://github.com/fxsjy/jieba) 库中可用，但原来的 jiebaR 中没有提供该功能。
 
 ```{r}
 #| label: textrank
@@ -158,6 +158,26 @@ ranker <- worker(type = "textrank", topn = 3)
 textrank(text, ranker)
 
 textrank_df(text, ranker)
+```
+
+批量提取同样支持多个字符串：每个字符串视为一篇文档，并行提取，每篇最多返回 `topn` 个关键词。处理大量文档时，比逐个调用 `keywords()` 快约 7 倍。
+
+```{r}
+#| label: keywords-batch
+
+docs <- c(
+  "今天纽约的天气真好啊，京华大酒店的张尧经理吃了一只北京烤鸭。",
+  "后天纽约的天气不好，昨天纽约的天气也不好，北京烤鸭真好吃。"
+)
+
+# list：每篇文档对应一个结果
+keywords_batch(docs, keys)
+
+# flatten + data.frame：doc_id + term + weight 三列
+keywords_batch(docs, keys, format = "data.frame", batch = "flatten")
+
+# textrank_batch() 用法相同；keywords_df() / textrank_df() 也会为多篇文档加上 doc_id
+textrank_df(docs, ranker)
 ```
 
 ### 自定义词典

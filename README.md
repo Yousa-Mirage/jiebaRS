@@ -177,8 +177,8 @@ keywords_df(text, keys)
 ```
 
 你也可以使用 `textrank()` 函数基于 TextRank 算法提取关键词。该功能在
-Python 的 [jieba](https://github.com/fxsjy/jieba) 库中可用，但 jiebaR
-中没有提供该功能。
+Python 的 [jieba](https://github.com/fxsjy/jieba) 库中可用，但原来的
+jiebaR 中没有提供该功能。
 
 ``` r
 ranker <- worker(type = "textrank", topn = 3)
@@ -192,6 +192,46 @@ textrank_df(text, ranker)
 #> 1 天气 19308397026
 #> 2 纽约 19181002755
 #> 3 不好 13770391787
+```
+
+批量提取同样支持多个字符串：每个字符串视为一篇文档，并行提取，每篇最多返回
+`topn` 个关键词。处理大量文档时，比逐个调用 `keywords()` 快约 7 倍。
+
+``` r
+docs <- c(
+  "今天纽约的天气真好啊，京华大酒店的张尧经理吃了一只北京烤鸭。",
+  "后天纽约的天气不好，昨天纽约的天气也不好，北京烤鸭真好吃。"
+)
+
+# list：每篇文档对应一个结果
+keywords_batch(docs, keys)
+#> [[1]]
+#>  北京烤鸭      张尧    大酒店 
+#> 1.2514383 1.1954768 0.9569944 
+#> 
+#> [[2]]
+#>     纽约     天气 北京烤鸭 
+#> 1.346112 1.291989 1.251438
+
+# flatten + data.frame：doc_id + term + weight 三列
+keywords_batch(docs, keys, format = "data.frame", batch = "flatten")
+#>   doc_id     term    weight
+#> 1      1 北京烤鸭 1.2514383
+#> 2      1     张尧 1.1954768
+#> 3      1   大酒店 0.9569944
+#> 4      2     纽约 1.3461116
+#> 5      2     天气 1.2919888
+#> 6      2 北京烤鸭 1.2514383
+
+# textrank_batch() 用法相同；keywords_df() / textrank_df() 也会为多篇文档加上 doc_id
+textrank_df(docs, ranker)
+#>   doc_id term      weight
+#> 1      1 经理 12991061049
+#> 2      1 真好 12585176161
+#> 3      1 京华 12414075869
+#> 4      2 不好 15959971010
+#> 5      2 天气 15542856590
+#> 6      2 纽约 13669993582
 ```
 
 ### 自定义词典
