@@ -104,7 +104,7 @@ segment <- function(
   switch(
     batch,
     "list" = result,
-    "data.frame" = data.frame(
+    "data.frame" = new_df(
       doc_id = rep.int(seq_along(result), lengths(result)),
       word = unlist(result, use.names = FALSE)
     ),

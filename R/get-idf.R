@@ -70,7 +70,7 @@ get_idf <- function(
   all_words <- unlist(doc_words, use.names = FALSE)
 
   if (length(all_words) == 0L) {
-    result <- data.frame(name = character(), count = double())
+    result <- new_df(name = character(), count = double())
   } else {
     # Count document frequency per word via match + tabulate.
     uwords <- unique(all_words)
@@ -79,10 +79,9 @@ get_idf <- function(
     # idf = log(N / df)
     idf <- log(n_docs / df_counts)
 
-    result <- data.frame(
+    result <- new_df(
       name = uwords,
-      count = idf,
-      stringsAsFactors = FALSE
+      count = idf
     )
   }
 

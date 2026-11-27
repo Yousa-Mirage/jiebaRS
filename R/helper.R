@@ -1,6 +1,18 @@
 # Internal helpers shared across the package: stop-word normalization and
 # validation of a worker's native handle.
 
+# Build a data frame from equal-length, unnamed columns. Much faster than
+# `data.frame()` because it skips all the checks and conversions.
+new_df <- function(...) {
+  cols <- list(...)
+  n <- length(cols[[1L]])
+  structure(
+    cols,
+    class = "data.frame",
+    row.names = if (n > 0L) c(NA_integer_, -n) else integer()
+  )
+}
+
 # Validate and normalize a list of stop words.
 normalize_stop_words <- function(
   stop_word = NULL,
@@ -98,7 +110,7 @@ worker_ptr <- function(
   switch(
     format,
     "vector" = stats::setNames(weights, terms),
-    "data.frame" = data.frame(
+    "data.frame" = new_df(
       term = terms,
       weight = weights
     ),
@@ -125,7 +137,7 @@ worker_ptr <- function(
   all_weights <- unlist(lapply(result, .subset2, "weight"), use.names = FALSE)
 
   if (identical(format, "data.frame")) {
-    return(data.frame(
+    return(new_df(
       doc_id = rep.int(seq_along(result), lengths(terms_list)),
       term = all_terms,
       weight = all_weights

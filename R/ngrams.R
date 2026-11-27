@@ -74,7 +74,7 @@
     uniq_terms <- unique(terms_i)
     counts <- tabulate(match(terms_i, uniq_terms), nbins = length(uniq_terms))
 
-    results[[i]] <- data.frame(
+    results[[i]] <- new_df(
       term = uniq_terms,
       n = rep.int(n_i, length(uniq_terms)),
       count = counts
@@ -82,7 +82,7 @@
   }
 
   if (all(vapply(results, is.null, logical(1)))) {
-    return(data.frame(
+    return(new_df(
       term = character(),
       n = integer(),
       count = integer()

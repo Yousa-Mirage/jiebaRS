@@ -4,7 +4,7 @@
   switch(
     format,
     "vector" = stats::setNames(tags, terms),
-    "data.frame" = data.frame(
+    "data.frame" = new_df(
       term = terms,
       tag = tags
     ),
@@ -139,7 +139,7 @@ tagging <- function(
   all_tags <- unlist(tags_list, use.names = FALSE)
 
   if (identical(format, "data.frame")) {
-    return(data.frame(
+    return(new_df(
       doc_id = rep.int(seq_along(result), lengths(terms_list)),
       term = all_terms,
       tag = all_tags

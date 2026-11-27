@@ -37,7 +37,7 @@ freq <- function(x, ..., sort = FALSE) {
     counts <- counts[ord]
   }
 
-  data.frame(
+  new_df(
     char = chars,
     freq = counts
   )

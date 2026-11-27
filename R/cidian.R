@@ -114,9 +114,8 @@ read_cidian <- function(path, ...) {
 
   dictionary <- .check_cidian_path(path)
   result <- read_cidian_worker(dictionary$path, dictionary$format)
-  data.frame(
+  new_df(
     entry = result$entry,
-    code = result$code,
-    stringsAsFactors = FALSE
+    code = result$code
   )
 }
