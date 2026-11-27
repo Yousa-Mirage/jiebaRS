@@ -63,7 +63,7 @@ keywords <- function(
 
   if (!inherits(jiebar, "jieba_keywords")) {
     cli::cli_abort(
-      r"(`jiebar` must be a `jieba_keywords` object created with `worker(type = "keywords")`.)"
+      '{.arg jiebar} must be a {.cls jieba_keywords} object created with {.code worker(type = "keywords")}.'
     )
   }
 

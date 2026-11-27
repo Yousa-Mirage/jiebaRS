@@ -111,9 +111,9 @@ worker <- function(
   if (identical(type, "mp")) {
     cli::cli_warn(
       paste(
-        "`worker(type = 'mp')` is currently mapped to `jieba-rs`",
-        "`cut(..., false)` because `jieba-rs` does not expose a dedicated",
-        "`mp` segmenter. Results may differ from `jiebaR`."
+        "{.code worker(type = 'mp')} is currently mapped to `jieba-rs`",
+        "{.code cut(..., false)}` because `jieba-rs` does not expose a dedicated",
+        "{.arg mp} segmenter. Results may differ from {.pkg jiebaR}."
       ),
       .frequency = "once",
       .frequency_id = "worker_mp_mapping"
@@ -123,9 +123,9 @@ worker <- function(
   if (identical(type, "hmm")) {
     cli::cli_warn(
       paste(
-        "`worker(type = 'hmm')` is currently mapped to `jieba-rs`",
-        "`cut(..., true)` because `jieba-rs` does not expose a dedicated",
-        "`hmm` segmenter. Results may differ from `jiebaR`."
+        "{.code worker(type = 'hmm')} is currently mapped to `jieba-rs`",
+        "{.code cut(..., true)}` because `jieba-rs` does not expose a dedicated",
+        "{.arg hmm} segmenter. Results may differ from {.pkg jiebaR}."
       ),
       .frequency = "once",
       .frequency_id = "worker_hmm_mapping"
@@ -135,22 +135,24 @@ worker <- function(
   # Validate `HMM` argument
   if (rlang::is_string(hmm)) {
     if (!file.exists(hmm)) {
-      cli::cli_abort("`hmm` must point to an existing custom HMM model file.")
+      cli::cli_abort(
+        "{.arg hmm} must point to an existing custom HMM model file."
+      )
     }
     hmm_model <- enc2utf8(hmm)
     hmm <- TRUE
   } else if (!rlang::is_bool(hmm)) {
     cli::cli_abort(
-      "`hmm` must be `TRUE`, `FALSE`, or a custom HMM model file path."
+      "{.arg hmm} must be `TRUE`, `FALSE`, or a custom HMM model file path."
     )
   }
 
   # Validate `topn` argument
   if (!rlang::is_integerish(topn, n = 1, finite = TRUE) || topn < 0) {
-    cli::cli_abort("`topn` must be a non-negative integer.")
+    cli::cli_abort("{.arg topn} must be a non-negative integer.")
   }
   if (topn > .Machine$integer.max) {
-    cli::cli_abort("`topn` must not exceed {(.Machine$integer.max)}.")
+    cli::cli_abort("{.arg topn} must not exceed {(.Machine$integer.max)}.")
   }
   topn <- as.integer(topn)
 
@@ -159,11 +161,11 @@ worker <- function(
     !rlang::is_integerish(min_keyword_length, n = 1, finite = TRUE) ||
       min_keyword_length < 1
   ) {
-    cli::cli_abort("`min_keyword_length` must be a positive integer.")
+    cli::cli_abort("{.arg min_keyword_length} must be a positive integer.")
   }
   if (min_keyword_length > .Machine$integer.max) {
     cli::cli_abort(
-      "`min_keyword_length` must not exceed {(.Machine$integer.max)}."
+      "{.arg min_keyword_length} must not exceed {(.Machine$integer.max)}."
     )
   }
   min_keyword_length <- as.integer(min_keyword_length)
@@ -173,11 +175,13 @@ worker <- function(
   if (!is.null(idf)) {
     if (!rlang::is_string(idf)) {
       cli::cli_abort(
-        "`idf` must be `NULL` or a path to an IDF dictionary file."
+        "{.arg idf} must be `NULL` or a path to an IDF dictionary file."
       )
     }
     if (!file.exists(idf)) {
-      cli::cli_abort("`idf` must point to an existing IDF dictionary file.")
+      cli::cli_abort(
+        "{.arg idf} must point to an existing IDF dictionary file."
+      )
     }
     idf_path <- enc2utf8(idf)
   }
@@ -187,11 +191,13 @@ worker <- function(
   if (!is.null(dict)) {
     if (!rlang::is_string(dict)) {
       cli::cli_abort(
-        "`dict` must be `NULL` or a path to a main dictionary file."
+        "{.arg dict} must be `NULL` or a path to a main dictionary file."
       )
     }
     if (!file.exists(dict)) {
-      cli::cli_abort("`dict` must point to an existing main dictionary file.")
+      cli::cli_abort(
+        "{.arg dict} must point to an existing main dictionary file."
+      )
     }
     dict_path <- enc2utf8(dict)
   }
@@ -201,12 +207,12 @@ worker <- function(
   if (!is.null(user)) {
     if (!rlang::is_character(user) || rlang::is_empty(user) || anyNA(user)) {
       cli::cli_abort(
-        "`user` must be `NULL` or a non-empty character vector of user dictionary file paths."
+        "{.arg user} must be `NULL` or a non-empty character vector of user dictionary file paths."
       )
     }
     if (!all(file.exists(user))) {
       cli::cli_abort(
-        "Every path in `user` must point to an existing user dictionary file."
+        "{.arg user} must point to an existing user dictionary file."
       )
     }
     user_paths <- enc2utf8(user)
@@ -214,14 +220,14 @@ worker <- function(
 
   # Validate `symbol` argument
   if (!rlang::is_bool(symbol)) {
-    cli::cli_abort("`symbol` must be `TRUE` or `FALSE`.")
+    cli::cli_abort("{.arg symbol} must be `TRUE` or `FALSE`.")
   }
 
   # Validate `bylines` argument
   if (!missing(bylines)) {
     cli::cli_warn(
       paste(
-        "`bylines` is deprecated in `jiebaRS` and no longer has any effect.",
+        "{.arg bylines} is deprecated in {.pkg jiebaRS} and no longer has any effect.",
         "Control batch aggregation explicitly in specific functions."
       )
     )

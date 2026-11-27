@@ -46,7 +46,7 @@ get_idf <- function(
 
   if (!is.null(path) && !rlang::is_string(path)) {
     cli::cli_abort(
-      "{.arg path} must be `{.val NULL}` or a single file path string."
+      "{.arg path} must be `NULL` or a single file path string."
     )
   }
 

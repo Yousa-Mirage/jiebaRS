@@ -71,7 +71,7 @@
       keywords(keyword_text, worker(type = "mix"))
     Condition
       Error in `keywords()`:
-      ! `jiebar` must be a `jieba_keywords` object created with `worker(type = "keywords")`.
+      ! `jiebar` must be a <jieba_keywords> object created with `worker(type = "keywords")`.
 
 # keywords batch snapshots invalid inputs
 

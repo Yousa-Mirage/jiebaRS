@@ -8,18 +8,18 @@ normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   }
 
   if (!is.null(stop_word) && !rlang::is_character(stop_word)) {
-    cli::cli_abort("`stop_word` must be `NULL` or a character vector.")
+    cli::cli_abort("{.arg stop_word} must be `NULL` or a character vector.")
   }
 
   if (!is.null(stop_word_file)) {
     if (!rlang::is_string(stop_word_file)) {
       cli::cli_abort(
-        "`stop_word_file` must be `NULL` or a single file path string."
+        "{.arg stop_word_file} must be `NULL` or a single file path string."
       )
     }
 
     if (!file.exists(stop_word_file)) {
-      cli::cli_abort("`stop_word_file` must point to an existing file.")
+      cli::cli_abort("{.arg stop_word_file} must point to an existing file.")
     }
   }
 

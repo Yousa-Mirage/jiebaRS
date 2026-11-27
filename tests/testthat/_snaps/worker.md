@@ -60,7 +60,7 @@
       worker(user = "/nonexistent/user.txt")
     Condition
       Error in `worker()`:
-      ! Every path in `user` must point to an existing user dictionary file.
+      ! `user` must point to an existing user dictionary file.
 
 # worker snapshots invalid type input
 
@@ -168,17 +168,17 @@
 
 # worker warns once for approximate mp and hmm mappings
 
-    `worker(type = 'mp')` is currently mapped to `jieba-rs` `cut(..., false)` because `jieba-rs` does not expose a dedicated `mp` segmenter. Results may differ from `jiebaR`.
+    `worker(type = 'mp')` is currently mapped to `jieba-rs` `cut(..., false)`` because `jieba-rs` does not expose a dedicated `mp` segmenter. Results may differ from jiebaR.
     This warning is displayed once per session.
 
 ---
 
-    `worker(type = 'hmm')` is currently mapped to `jieba-rs` `cut(..., true)` because `jieba-rs` does not expose a dedicated `hmm` segmenter. Results may differ from `jiebaR`.
+    `worker(type = 'hmm')` is currently mapped to `jieba-rs` `cut(..., true)`` because `jieba-rs` does not expose a dedicated `hmm` segmenter. Results may differ from jiebaR.
     This warning is displayed once per session.
 
 # worker warns when bylines is specified for compatibility
 
-    `bylines` is deprecated in `jiebaRS` and no longer has any effect. Control batch aggregation explicitly in specific functions.
+    `bylines` is deprecated in jiebaRS and no longer has any effect. Control batch aggregation explicitly in specific functions.
 
 # workers restored from serialization fail with a clear error
 

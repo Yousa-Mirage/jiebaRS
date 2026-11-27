@@ -4,7 +4,7 @@
       textrank(textrank_text, keys_worker)
     Condition
       Error in `textrank()`:
-      ! `jiebar` must be a `jieba_textrank` object created with `worker(type = "textrank")`.
+      ! `jiebar` must be a <jieba_textrank> object created with `worker(type = "textrank")`.
 
 ---
 
@@ -12,7 +12,7 @@
       keywords(textrank_text, ranker)
     Condition
       Error in `keywords()`:
-      ! `jiebar` must be a `jieba_keywords` object created with `worker(type = "keywords")`.
+      ! `jiebar` must be a <jieba_keywords> object created with `worker(type = "keywords")`.
 
 # textrank requires optional arguments to be named
 

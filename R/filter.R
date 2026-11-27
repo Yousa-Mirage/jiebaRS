@@ -34,10 +34,10 @@ filter_segment <- function(input, filter_words, ..., keep_na = TRUE) {
   rlang::check_dots_empty()
 
   if (!rlang::is_character(filter_words)) {
-    cli::cli_abort("`filter_words` must be a character vector.")
+    cli::cli_abort("{.arg filter_words} must be a character vector.")
   }
   if (!rlang::is_bool(keep_na)) {
-    cli::cli_abort("`keep_na` must be a single `TRUE` or `FALSE` value.")
+    cli::cli_abort("{.arg keep_na} must be a single `TRUE` or `FALSE` value.")
   }
 
   filter_words <- enc2utf8(filter_words)
@@ -67,6 +67,6 @@ filter_segment <- function(input, filter_words, ..., keep_na = TRUE) {
   }
 
   cli::cli_abort(
-    "`input` must be a character vector or a list of character vectors."
+    "{.arg input} must be a character vector or a list of character vectors."
   )
 }

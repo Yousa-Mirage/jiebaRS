@@ -19,11 +19,11 @@ freq <- function(x, ..., sort = FALSE) {
   rlang::check_dots_empty()
 
   if (!rlang::is_character(x)) {
-    cli::cli_abort("`x` must be a character vector.")
+    cli::cli_abort("{.arg x} must be a character vector.")
   }
 
   if (!rlang::is_bool(sort)) {
-    cli::cli_abort("`sort` must be `TRUE` or `FALSE`.")
+    cli::cli_abort("{.arg sort} must be `TRUE` or `FALSE`.")
   }
 
   x <- enc2utf8(x)

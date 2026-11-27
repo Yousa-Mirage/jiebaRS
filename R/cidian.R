@@ -7,7 +7,7 @@
 .check_cidian_path <- function(path) {
   if (!rlang::is_string(path) || is.na(path) || !nzchar(path)) {
     cli::cli_abort(
-      "`path` must be a non-empty file path string.",
+      "{.arg path} must be a non-empty file path string.",
       call = rlang::caller_call()
     )
   }
@@ -15,7 +15,7 @@
   path <- enc2utf8(path)
   if (!file.exists(path)) {
     cli::cli_abort(
-      "`path` must point to an existing input-method dictionary file.",
+      "{.arg path} must point to an existing input-method dictionary file.",
       call = rlang::caller_call()
     )
   }
@@ -72,10 +72,10 @@ import_cidian <- function(worker, path, ..., tag = NULL) {
   rlang::check_dots_empty()
 
   if (!inherits(worker, "jieba_worker")) {
-    cli::cli_abort("`worker` must be a `jieba_worker` object.")
+    cli::cli_abort("{.arg worker} must be a {.cls jieba_worker} object.")
   }
   if (!is.null(tag) && (!rlang::is_string(tag) || is.na(tag) || !nzchar(tag))) {
-    cli::cli_abort("`tag` must be a single non-empty character string.")
+    cli::cli_abort("{.arg tag} must be a single non-empty character string.")
   }
 
   dictionary <- .check_cidian_path(path)

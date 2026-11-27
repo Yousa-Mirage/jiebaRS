@@ -4,7 +4,7 @@
       new_user_word("not-a-worker", "量子机器狗")
     Condition
       Error in `new_user_word()`:
-      ! `worker` must be a `jieba_worker` object.
+      ! `worker` must be a <jieba_worker> object.
 
 ---
 

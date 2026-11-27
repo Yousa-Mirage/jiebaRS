@@ -68,19 +68,19 @@ segment <- function(
   rlang::check_dots_empty()
 
   if (!inherits(jiebar, "jieba_segmenter")) {
-    cli::cli_abort("`jiebar` must be a `jieba_segmenter` object.")
+    cli::cli_abort("{.arg jiebar} must be a {.cls jieba_segmenter} object.")
   }
 
   if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
     cli::cli_abort(
-      "`code` must be a non-empty character vector without missing values."
+      "{.arg code} must be a non-empty character vector without missing values."
     )
   }
 
   if (!missing(mod)) {
     cli::cli_warn(
       paste(
-        "`mod` is deprecated in `jiebaRS` and no longer has any effect.",
+        "{.arg mod} is deprecated in {.pkg jiebaRS} and no longer has any effect.",
         "Use a worker with the desired type instead."
       )
     )

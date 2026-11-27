@@ -38,7 +38,7 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
   rlang::check_dots_empty()
 
   if (!inherits(worker, "jieba_worker")) {
-    cli::cli_abort("`worker` must be a `jieba_worker` object.")
+    cli::cli_abort("{.arg worker} must be a {.cls jieba_worker} object.")
   }
 
   # Validate `words` argument
@@ -49,7 +49,7 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
       any(words == "")
   ) {
     cli::cli_abort(
-      "`words` must be a non-empty character vector of non-empty strings."
+      "{.arg words} must be a non-empty character vector of non-empty strings."
     )
   }
 
@@ -57,24 +57,30 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
 
   # Validate `tags` argument
   if (!rlang::is_character(tags)) {
-    cli::cli_abort("`tags` must be a character vector.")
+    cli::cli_abort("{.arg tags} must be a character vector.")
   }
   n_tags <- length(tags)
   if (n_tags != 1L && n_tags != n_words) {
-    cli::cli_abort("`tags` must have length 1 or the same length as `words`.")
+    cli::cli_abort(
+      "{.arg tags} must have length 1 or the same length as {.arg words}."
+    )
   }
 
   # Validate `freq` argument
   if (!is.null(freq)) {
     if (!rlang::is_integerish(freq) || any(freq <= 0L, na.rm = TRUE)) {
-      cli::cli_abort("`freq` must be `NULL` or a positive integer vector.")
+      cli::cli_abort("{.arg freq} must be `NULL` or a positive integer vector.")
     }
     if (any(freq > .Machine$integer.max, na.rm = TRUE)) {
-      cli::cli_abort("`freq` values must not exceed {(.Machine$integer.max)}.")
+      cli::cli_abort(
+        "{.arg freq} values must not exceed {(.Machine$integer.max)}."
+      )
     }
     n_freq <- length(freq)
     if (n_freq != 1L && n_freq != n_words) {
-      cli::cli_abort("`freq` must have length 1 or the same length as `words`.")
+      cli::cli_abort(
+        "{.arg freq} must have length 1 or the same length as {.arg words}."
+      )
     }
 
     freq <- as.integer(freq)

@@ -66,7 +66,7 @@ textrank <- function(
 
   if (!inherits(jiebar, "jieba_textrank")) {
     cli::cli_abort(
-      r"(`jiebar` must be a `jieba_textrank` object created with `worker(type = "textrank")`.)"
+      '{.arg jiebar} must be a {.cls jieba_textrank} object created with {.code worker(type = "textrank")}.'
     )
   }
 

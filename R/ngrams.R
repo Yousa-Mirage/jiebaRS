@@ -10,18 +10,18 @@
   }
 
   cli::cli_abort(
-    "`x` must be a character vector or a list of character vectors."
+    "{.arg x} must be a character vector or a list of character vectors."
   )
 }
 
 .validate_ngrams_n <- function(n) {
   if (!rlang::is_integerish(n, finite = TRUE) || rlang::is_empty(n)) {
-    cli::cli_abort("`n` must be a non-empty integer vector.")
+    cli::cli_abort("{.arg n} must be a non-empty integer vector.")
   }
 
   n_int <- as.integer(n)
   if (any(n_int < 1L) || any(n != n_int)) {
-    cli::cli_abort("`n` must contain positive integers only.")
+    cli::cli_abort("{.arg n} must contain positive integers only.")
   }
 
   unique(n_int)
@@ -139,7 +139,7 @@ count_ngrams <- function(
   rlang::check_dots_empty()
 
   if (!rlang::is_bool(sort)) {
-    cli::cli_abort("`sort` must be a single `TRUE` or `FALSE` value.")
+    cli::cli_abort("{.arg sort} must be a single `TRUE` or `FALSE` value.")
   }
   sep <- as.character(sep)
   format <- rlang::arg_match(format)
