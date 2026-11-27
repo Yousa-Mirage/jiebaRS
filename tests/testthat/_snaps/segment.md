@@ -1,6 +1,12 @@
-# segment warns and ignores deprecated mod
+# segment rejects the removed mod argument
 
-    `mod` is deprecated in jiebaRS and no longer has any effect. Use a worker with the desired type instead.
+    Code
+      segment("南京市长江大桥", worker(), mod = "full")
+    Condition
+      Error in `segment()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * mod = "full"
 
 # segment requires optional arguments to be named
 

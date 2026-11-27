@@ -73,11 +73,10 @@ test_that("segment preserves rare Han characters and optional emoji", {
   expect_identical(segment("的𠝹刀", engine), "的𠝹刀")
 })
 
-test_that("segment warns and ignores deprecated mod", {
-  engine1 <- worker()
-
-  expect_snapshot_warning(
-    segment("南京市长江大桥", engine1, mod = "full")
+test_that("segment rejects the removed mod argument", {
+  expect_snapshot(
+    segment("南京市长江大桥", worker(), mod = "full"),
+    error = TRUE
   )
 })
 

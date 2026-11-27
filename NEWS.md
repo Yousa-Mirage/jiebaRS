@@ -9,6 +9,9 @@
   关键词及其顺序不变。
 - 移除了 `worker()` 中已弃用的 `bylines` 参数。该参数自 jiebaRS 起就不再有任何作用；
   现在传入它会报错。请在 `segment()` 等函数中通过 `batch` 控制批量结果的聚合方式。
+- 移除了 `segment()` 中已弃用的 `mod` 参数。该参数此前会被忽略，现在传入它会报错。
+  如需其他分词模式，请创建对应类型的 worker，例如 `worker(type = "query")`；
+  词性标注请使用 `tagging()`。
 
 ### 新增
 
@@ -49,6 +52,10 @@
 - The deprecated `bylines` argument of `worker()` has been removed. It has had
   no effect in jiebaRS, and passing it is now an error. Use the `batch`
   argument of `segment()` and related functions to control aggregation.
+- The deprecated `mod` argument of `segment()` has been removed. It was ignored,
+  and passing it is now an error. To segment in another mode, create a worker of
+  that type, such as `worker(type = "query")`; for part-of-speech tags, use
+  `tagging()`.
 
 ### New features
 
