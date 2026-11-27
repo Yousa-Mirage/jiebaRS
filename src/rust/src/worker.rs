@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::io::Cursor;
 
 use ahash::AHashSet;
@@ -92,8 +93,8 @@ impl JiebaWorker {
             .into_iter()
             .map(|word| word.to_lowercase())
             .collect();
-        let keyword_stop_words = stop_words.iter().cloned().collect();
-        let textrank_stop_words = stop_words.iter().cloned().collect();
+        let keyword_stop_words = keyword_stop_words(&stop_words);
+        let textrank_stop_words = keyword_stop_words.clone();
 
         let keyword_extractor = match family {
             WorkerFamily::Keywords => {
@@ -190,6 +191,17 @@ impl JiebaWorker {
     }
 }
 
+/// Stop words for the TF-IDF and TextRank extractors: the user's stop words
+/// plus every whitespace token `jieba-rs` can emit (each Unicode `White_Space`
+/// character, all of which are at most U+3000, and `"\r\n"`).
+fn keyword_stop_words(stop_words: &AHashSet<String>) -> BTreeSet<String> {
+    let whitespace = ('\0'..='\u{3000}')
+        .filter(|c| c.is_whitespace())
+        .map(String::from)
+        .chain(std::iter::once("\r\n".to_string()));
+    stop_words.iter().cloned().chain(whitespace).collect()
+}
+
 /// Case-insensitive stop-word lookup against a set of lowercased stop words.
 fn is_stop_word(stop_words: &AHashSet<String>, token: &str) -> bool {
     if stop_words.contains(token) {
@@ -210,7 +222,23 @@ pub fn is_whitespace_token(token: &str) -> bool {
 mod tests {
     use ahash::AHashSet;
 
-    use super::{is_stop_word, is_whitespace_token};
+    use super::{is_stop_word, is_whitespace_token, keyword_stop_words};
+
+    #[test]
+    fn keyword_stop_words_include_all_whitespace_tokens() {
+        let user: AHashSet<String> = ["的".to_string()].into_iter().collect();
+        let words = keyword_stop_words(&user);
+        assert!(words.contains("的"));
+
+        for token in [
+            " ", "\t", "\n", "\r", "\r\n", "\u{85}", "\u{a0}", "\u{2028}", "\u{3000}",
+        ] {
+            assert!(words.contains(token), "{token:?} should be a stop word");
+        }
+
+        // Every member besides the user's word and "\r\n" is one whitespace char.
+        assert_eq!(words.len(), 1 + 25 + 1);
+    }
 
     #[test]
     fn matches_stop_words_case_insensitively() {

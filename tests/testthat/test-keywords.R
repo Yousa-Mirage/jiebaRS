@@ -160,3 +160,14 @@ test_that("keywords snapshots invalid format input", {
     error = TRUE
   )
 })
+
+test_that("keywords never returns whitespace", {
+  text <- "北京烤鸭\r\n北京烤鸭\r\n好吃　好吃 好吃"
+
+  for (symbol in c(FALSE, TRUE)) {
+    worker <- worker(type = "keywords", symbol = symbol, min_keyword_length = 1)
+    result <- keywords(text, worker)
+
+    expect_setequal(names(result), c("北京烤鸭", "好吃"))
+  }
+})

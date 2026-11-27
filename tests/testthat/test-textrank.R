@@ -92,3 +92,14 @@ test_that("textrank snapshots invalid inputs", {
     error = TRUE
   )
 })
+
+test_that("textrank never returns whitespace", {
+  text <- "北京烤鸭\r\n北京烤鸭\r\n好吃　好吃 好吃"
+
+  for (symbol in c(FALSE, TRUE)) {
+    worker <- worker(type = "textrank", symbol = symbol, min_keyword_length = 1)
+    result <- textrank(text, worker)
+
+    expect_setequal(names(result), c("北京烤鸭", "好吃"))
+  }
+})

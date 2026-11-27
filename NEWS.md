@@ -6,6 +6,8 @@
   效的问题。现在所有 worker 类型都以不区分大小写的方式匹配停用词。
 - 修复了 `symbol = TRUE` 时 `segment()` 和 `tagging()` 会返回换行符、制表符、
   全角空格等空白 token 的问题。
+- 修复了 `keywords()` 和 `textrank()` 在 `min_keyword_length = 1` 时会把空格、
+  换行等空白字符当作关键词返回的问题；空白也不再计入 TF-IDF 的词频总数。
 - `worker()` 的 `topn`、`min_keyword_length` 以及 `new_user_word()` 的 `freq`
   现在会拒绝超出 R 整数范围的值、`Inf` 和 `NA_real_`，而非被静默转换为 `NA`。
 - `count_ngrams()` 现在会跳过包含 `NA` token 的 n-gram，不再生成 `"a NA"`。
@@ -24,6 +26,9 @@
   every worker type.
 - `segment()` and `tagging()` no longer return whitespace tokens such as line
   breaks, tabs, and ideographic spaces when the worker uses `symbol = TRUE`.
+- `keywords()` and `textrank()` no longer return whitespace such as spaces or line
+  breaks as keywords when `min_keyword_length = 1`, and whitespace no longer
+  counts toward TF-IDF term totals.
 - `worker()` now rejects `topn` and `min_keyword_length` values that are
   `NA_real_`, infinite, or exceed the R integer range, and `new_user_word()`
   rejects `freq` values above the integer range, instead of silently coercing
