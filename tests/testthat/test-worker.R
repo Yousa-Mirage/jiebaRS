@@ -8,7 +8,6 @@ test_that("segment worker returns a S3 object", {
   expect_identical(engine1$config$topn, 5L)
   expect_identical(engine1$config$min_keyword_length, 2L)
   expect_identical(engine1$config$symbol, FALSE)
-  expect_identical(engine1$config$bylines, FALSE)
 })
 
 test_that("full, query, mp, and hmm workers return segmenter objects", {
@@ -37,7 +36,6 @@ test_that("tag worker returns a tagger object", {
   expect_identical(engine1$config$hmm, TRUE)
   expect_identical(engine1$config$topn, 5L)
   expect_identical(engine1$config$symbol, FALSE)
-  expect_identical(engine1$config$bylines, FALSE)
 })
 
 test_that("keyword worker returns a S3 object", {
@@ -51,7 +49,6 @@ test_that("keyword worker returns a S3 object", {
   expect_identical(engine1$config$min_keyword_length, 1L)
   expect_identical(engine1$config$idf, NULL)
   expect_identical(engine1$config$symbol, FALSE)
-  expect_identical(engine1$config$bylines, FALSE)
 })
 
 
@@ -65,7 +62,6 @@ test_that("TextRank worker returns a S3 object", {
   expect_identical(engine1$config$topn, 3L)
   expect_identical(engine1$config$min_keyword_length, 1L)
   expect_identical(engine1$config$symbol, FALSE)
-  expect_identical(engine1$config$bylines, FALSE)
 })
 
 
@@ -313,12 +309,9 @@ test_that("worker warns once for approximate mp and hmm mappings", {
   expect_snapshot_warning(worker(type = "hmm"))
 })
 
-test_that("worker warns when bylines is specified for compatibility", {
-  withr::local_options(rlib_warning_verbosity = "verbose")
-
-  expect_snapshot_warning(
-    worker(bylines = TRUE)
-  )
+test_that("worker rejects the removed bylines argument", {
+  expect_snapshot(worker(bylines = TRUE), error = TRUE)
+  expect_false("bylines" %in% names(worker()$config))
 })
 
 test_that("workers restored from serialization fail with a clear error", {

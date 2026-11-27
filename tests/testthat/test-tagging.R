@@ -87,9 +87,8 @@ test_that("tagging supports vector input with batch aggregation", {
   )
 })
 
-test_that("tagging ignores bylines and still defaults to list for vectors", {
-  tagger1 <- suppressWarnings(worker(type = "tag", bylines = TRUE))
-  tagger2 <- suppressWarnings(worker(type = "tag", bylines = FALSE))
+test_that("tagging defaults to list output for vectors", {
+  tagger <- worker(type = "tag")
   input <- c("这是一个测试", "再来一次")
 
   expected <- list(
@@ -97,8 +96,7 @@ test_that("tagging ignores bylines and still defaults to list for vectors", {
     stats::setNames(c("d", "v", "m"), c("再", "来", "一次"))
   )
 
-  expect_identical(tagging(input, tagger1), expected)
-  expect_identical(tagging(input, tagger2), expected)
+  expect_identical(tagging(input, tagger), expected)
 })
 
 test_that("tagging rejects an invalid batch value", {
@@ -128,8 +126,8 @@ test_that("tagging snapshots invalid inputs", {
   expect_snapshot(tagging_batch("测试", tagger, batch = "bad"), error = TRUE)
 })
 
-test_that("tagging_batch defaults to list output and ignores bylines", {
-  tagger <- suppressWarnings(worker(type = "tag", bylines = FALSE))
+test_that("tagging_batch defaults to list output", {
+  tagger <- worker(type = "tag")
   input <- c("这是一个测试", "再来一次")
 
   expect_identical(

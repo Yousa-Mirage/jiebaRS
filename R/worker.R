@@ -81,9 +81,6 @@
 #' @param symbol Logical. Whether to keep symbol-like tokens in the sentence.
 #'   Whitespace-only tokens are always dropped by segmentation and tagging
 #'   workers. Default is `FALSE`.
-#' @param bylines [Deprecated] compatibility argument retained from `jiebaR`.
-#'   `jiebaRS` no longer uses this value; control batch aggregation directly
-#'   in specific functions.
 #'
 #' @return A `jieba_worker` S3 object.
 #' @export
@@ -98,8 +95,7 @@ worker <- function(
   idf = NULL,
   dict = NULL,
   user = NULL,
-  symbol = FALSE,
-  bylines = FALSE
+  symbol = FALSE
 ) {
   rlang::check_dots_empty()
 
@@ -223,16 +219,6 @@ worker <- function(
     cli::cli_abort("{.arg symbol} must be `TRUE` or `FALSE`.")
   }
 
-  # Validate `bylines` argument
-  if (!missing(bylines)) {
-    cli::cli_warn(
-      paste(
-        "{.arg bylines} is deprecated in {.pkg jiebaRS} and no longer has any effect.",
-        "Control batch aggregation explicitly in specific functions."
-      )
-    )
-  }
-
   classes <- c(
     switch(
       type,
@@ -268,8 +254,7 @@ worker <- function(
         dict = if (nzchar(dict_path)) dict_path else NULL,
         user = if (length(user_paths)) user_paths else NULL,
         stop_word = stop_words,
-        symbol = symbol,
-        bylines = bylines
+        symbol = symbol
       )
     ),
     class = classes

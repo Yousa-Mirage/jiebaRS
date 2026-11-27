@@ -15,8 +15,7 @@ worker(
   idf = NULL,
   dict = NULL,
   user = NULL,
-  symbol = FALSE,
-  bylines = FALSE
+  symbol = FALSE
 )
 }
 \arguments{
@@ -63,10 +62,6 @@ current dictionary. Default is \code{NULL}.}
 \item{symbol}{Logical. Whether to keep symbol-like tokens in the sentence.
 Whitespace-only tokens are always dropped by segmentation and tagging
 workers. Default is \code{FALSE}.}
-
-\item{bylines}{\link{Deprecated} compatibility argument retained from \code{jiebaR}.
-\code{jiebaRS} no longer uses this value; control batch aggregation directly
-in specific functions.}
 }
 \value{
 A \code{jieba_worker} S3 object.

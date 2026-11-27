@@ -2,9 +2,14 @@
 
 ## 更新记录
 
+### 破坏性变更
+
 - `textrank()` 的权重现在与 Python jieba 一样做归一化：最高的关键词权重为 1，
   所有权重都在 (0, 1] 之间。此前返回的是乘以 1e10 的原始 TextRank 得分。
   关键词及其顺序不变。
+- 移除了 `worker()` 中已弃用的 `bylines` 参数。该参数自 jiebaRS 起就不再有任何作用；
+  现在传入它会报错。请在 `segment()` 等函数中通过 `batch` 控制批量结果的聚合方式。
+
 ### 新增
 
 - `keywords()` 和 `textrank()` 现在支持多个字符串的并行批量提取，每个字符串作为
@@ -35,10 +40,16 @@
 
 ## Changelog
 
+### Breaking changes
+
 - `textrank()` weights are now normalized like Python jieba: the top keyword
   has weight 1 and all weights are in (0, 1]. Previously the raw TextRank
   scores multiplied by 1e10 were returned. Keywords and their order are
   unchanged.
+- The deprecated `bylines` argument of `worker()` has been removed. It has had
+  no effect in jiebaRS, and passing it is now an error. Use the `batch`
+  argument of `segment()` and related functions to control aggregation.
+
 ### New features
 
 - `keywords()` and `textrank()` now accept multiple strings, extracting keywords

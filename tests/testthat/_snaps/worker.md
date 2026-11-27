@@ -176,9 +176,15 @@
     `worker(type = 'hmm')` is currently mapped to `jieba-rs` `cut(..., true)`` because `jieba-rs` does not expose a dedicated `hmm` segmenter. Results may differ from jiebaR.
     This warning is displayed once per session.
 
-# worker warns when bylines is specified for compatibility
+# worker rejects the removed bylines argument
 
-    `bylines` is deprecated in jiebaRS and no longer has any effect. Control batch aggregation explicitly in specific functions.
+    Code
+      worker(bylines = TRUE)
+    Condition
+      Error in `worker()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * bylines = TRUE
 
 # workers restored from serialization fail with a clear error
 
