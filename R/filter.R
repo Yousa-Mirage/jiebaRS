@@ -88,10 +88,36 @@ filter_segment <- function(
   }
 
   if (is.list(x) && all(vapply(x, is.character, logical(1)))) {
+    # Matching each document rebuilds the hash table of `filter_words`, which
+    # only matters when that table is large relative to the documents.
+    one_pass <- length(x) > 0L &&
+      2 * length(filter_words) * length(x) >= sum(lengths(x))
+    if (one_pass && all(vapply(lapply(x, names), is.null, logical(1)))) {
+      return(filter_documents(x, filter_words, keep_na))
+    }
     return(lapply(x, filter_one))
   }
 
   cli::cli_abort(
     "{.arg x} must be a character vector or a list of character vectors."
   )
+}
+
+# Filter a list of unnamed character vectors in one pass.
+filter_documents <- function(x, filter_words, keep_na) {
+  words <- enc2utf8(unlist(x, use.names = FALSE))
+  keep <- is.na(match(words, filter_words))
+  if (!keep_na) {
+    keep <- keep & !is.na(words)
+  }
+
+  doc <- rep.int(seq_along(x), lengths(x))
+  groups <- structure(
+    doc[keep],
+    levels = as.character(seq_along(x)),
+    class = "factor"
+  )
+  out <- split(words[keep], groups)
+  names(out) <- names(x)
+  out
 }
