@@ -22,6 +22,8 @@
 #'
 #' `stop_word` and `stop_word_file` can be both supplied at once and then
 #' be merged together. Then they will be normalized.
+#' Stop words are matched case-insensitively by every worker type, so
+#' `stop_word = "the"` also removes `"The"` and `"THE"`.
 #'
 #' In `jiebaRS`, `hmm` accepts either a logical scalar or a file path. A
 #' logical value controls whether the underlying `jieba-rs`

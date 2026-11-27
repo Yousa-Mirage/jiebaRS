@@ -2,6 +2,8 @@
 
 ## 更新记录
 
+- 修复了含大写字母的停用词（如 `"Hello"`）在 `segment()` 和 `tagging()` 中不生
+  效的问题。现在所有 worker 类型都以不区分大小写的方式匹配停用词。
 - 修复了 `symbol = TRUE` 时 `segment()` 和 `tagging()` 会返回换行符、制表符、
   全角空格等空白 token 的问题。
 - `worker()` 的 `topn`、`min_keyword_length` 以及 `new_user_word()` 的 `freq`
@@ -14,6 +16,9 @@
 
 ## Changelog
 
+- Stop words containing uppercase letters (such as `"Hello"`) now take effect in
+  `segment()` and `tagging()`. Stop words are now matched case-insensitively by
+  every worker type.
 - `segment()` and `tagging()` no longer return whitespace tokens such as line
   breaks, tabs, and ideographic spaces when the worker uses `symbol = TRUE`.
 - `worker()` now rejects `topn` and `min_keyword_length` values that are

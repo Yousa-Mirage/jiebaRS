@@ -94,6 +94,8 @@ segmentation path, which is the closest public behavior to \code{jiebaR}.
 
 \code{stop_word} and \code{stop_word_file} can be both supplied at once and then
 be merged together. Then they will be normalized.
+Stop words are matched case-insensitively by every worker type, so
+\code{stop_word = "the"} also removes \code{"The"} and \code{"THE"}.
 
 In \code{jiebaRS}, \code{hmm} accepts either a logical scalar or a file path. A
 logical value controls whether the underlying \code{jieba-rs}

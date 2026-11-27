@@ -196,8 +196,18 @@ impl JiebaWorker {
     }
 
     pub fn keep_token(&self, token: &str) -> bool {
-        !is_whitespace_token(token) && !self.stop_words.contains(token)
+        !is_whitespace_token(token) && !is_stop_word(&self.stop_words, token)
     }
+}
+
+/// Case-insensitive stop-word lookup against a set of lowercased stop words.
+fn is_stop_word(stop_words: &AHashSet<String>, token: &str) -> bool {
+    if stop_words.contains(token) {
+        return true;
+    }
+
+    let has_uppercase = token.chars().any(char::is_uppercase);
+    has_uppercase && stop_words.contains(&token.to_lowercase())
 }
 
 /// Whether `token` consists only of whitespace, such as `" "`, `"\n"`,
@@ -208,7 +218,22 @@ pub fn is_whitespace_token(token: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_whitespace_token;
+    use ahash::AHashSet;
+
+    use super::{is_stop_word, is_whitespace_token};
+
+    #[test]
+    fn matches_stop_words_case_insensitively() {
+        let stop_words: AHashSet<String> = ["hello", "straße", "的"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        for token in ["hello", "Hello", "HELLO", "STRASSE", "Straße", "的"] {
+            let expected = token != "STRASSE";
+            assert_eq!(is_stop_word(&stop_words, token), expected, "{token:?}");
+        }
+        assert!(!is_stop_word(&stop_words, "world"));
+    }
 
     #[test]
     fn detects_whitespace_tokens() {

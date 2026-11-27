@@ -92,3 +92,28 @@ test_that("keywords do not inherit implicit default english stop words", {
     c("is", "test", "this")
   )
 })
+
+test_that("stop words match case-insensitively for every worker type", {
+  text <- "Hello world, THE Rust 语言 the end"
+  stop <- c("HELLO", "the", "Rust")
+  target <- c("world", "语言", "end")
+
+  expect_identical(
+    segment(text, worker(stop_word = stop)),
+    target
+  )
+  expect_identical(
+    names(tagging(text, worker(type = "tag", stop_word = stop))),
+    target
+  )
+  expect_identical(
+    segment(c(text, "The RUST"), worker(stop_word = stop), batch = "list"),
+    list(target, character())
+  )
+  expect_false(
+    any(
+      c("Hello", "THE", "Rust") %in%
+        names(keywords(text, worker(type = "keywords", stop_word = stop)))
+    )
+  )
+})
