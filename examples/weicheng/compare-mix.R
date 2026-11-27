@@ -15,7 +15,10 @@ mode <- tolower(Sys.getenv("JIEBARS_COMPARE_MODE", unset = "release"))
 load_jiebars <- function(repo_root, mode) {
   if (identical(mode, "dev")) {
     if (!requireNamespace("pkgload", quietly = TRUE)) {
-      stop("The `pkgload` package is required for development mode.", call. = FALSE)
+      stop(
+        "The `pkgload` package is required for development mode.",
+        call. = FALSE
+      )
     }
 
     pkgload::load_all(repo_root, quiet = TRUE)
@@ -23,7 +26,10 @@ load_jiebars <- function(repo_root, mode) {
   }
 
   if (!identical(mode, "release")) {
-    stop("`JIEBARS_COMPARE_MODE` must be either 'release' or 'dev'.", call. = FALSE)
+    stop(
+      "`JIEBARS_COMPARE_MODE` must be either 'release' or 'dev'.",
+      call. = FALSE
+    )
   }
 
   lib <- tempfile("jiebaRS-release-lib-")
@@ -114,7 +120,11 @@ rs_tokens <- rs_segment(text, rs_engine)
 jr_tokens <- jiebaR::segment(text, jr_engine)
 
 min_len <- min(length(rs_tokens), length(jr_tokens))
-cmp <- if (min_len == 0L) logical() else rs_tokens[seq_len(min_len)] == jr_tokens[seq_len(min_len)]
+cmp <- if (min_len == 0L) {
+  logical()
+} else {
+  rs_tokens[seq_len(min_len)] == jr_tokens[seq_len(min_len)]
+}
 same_prefix <- sum(cmp)
 diff_positions <- which(!cmp)
 first_diff <- if (length(diff_positions) > 0L) {
@@ -150,8 +160,14 @@ cat("\nsummary\n")
 cat(sprintf("identical_tokens: %s\n", identical(rs_tokens, jr_tokens)))
 cat(sprintf("shared_prefix_length: %d\n", min_len))
 cat(sprintf("same_token_positions: %d\n", same_prefix))
-cat(sprintf("same_token_ratio: %.4f\n", if (min_len == 0L) NA_real_ else same_prefix / min_len))
-cat(sprintf("jiebaRS_vs_jiebaR_speedup: %.3f x\n", jr_row$seconds / rs_row$seconds))
+cat(sprintf(
+  "same_token_ratio: %.4f\n",
+  if (min_len == 0L) NA_real_ else same_prefix / min_len
+))
+cat(sprintf(
+  "jiebaRS_vs_jiebaR_speedup: %.3f x\n",
+  jr_row$seconds / rs_row$seconds
+))
 
 if (!is.na(first_diff)) {
   cat(sprintf("\nfirst_difference_at: %d\n", first_diff))
@@ -168,4 +184,7 @@ cat("\ntokens only in jiebaR (first 15)\n")
 print(utils::head(setdiff(unique(jr_tokens), unique(rs_tokens)), 15L))
 
 cat("\nlargest count differences\n")
-print(top_count_diffs(rs_tokens, jr_tokens, top_n = config$top_n), row.names = FALSE)
+print(
+  top_count_diffs(rs_tokens, jr_tokens, top_n = config$top_n),
+  row.names = FALSE
+)

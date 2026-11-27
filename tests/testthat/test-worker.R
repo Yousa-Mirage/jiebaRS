@@ -71,20 +71,33 @@ test_that("TextRank worker returns a S3 object", {
 
 test_that("user dictionary appends to the default dictionary", {
   user_file <- withr::local_tempfile()
-  writeLines(c("量子机器狗 1000 n", "超导量子比特 1000"), user_file, useBytes = TRUE)
+  writeLines(
+    c("量子机器狗 1000 n", "超导量子比特 1000"),
+    user_file,
+    useBytes = TRUE
+  )
 
   default_engine <- worker()
   user_engine <- worker(user = user_file)
 
   # New user word is recognized as a single token.
-  expect_identical(segment("量子机器狗", default_engine), c("量子", "机器", "狗"))
+  expect_identical(
+    segment("量子机器狗", default_engine),
+    c("量子", "机器", "狗")
+  )
   expect_identical(segment("量子机器狗", user_engine), "量子机器狗")
 
-  expect_identical(segment("超导量子比特", default_engine), c("超导", "量子", "比特"))
+  expect_identical(
+    segment("超导量子比特", default_engine),
+    c("超导", "量子", "比特")
+  )
   expect_identical(segment("超导量子比特", user_engine), "超导量子比特")
 
   # Default dictionary words still work.
-  expect_identical(segment("我们爱北京", default_engine), c("我们", "爱", "北京"))
+  expect_identical(
+    segment("我们爱北京", default_engine),
+    c("我们", "爱", "北京")
+  )
 
   # Config records the path.
   expect_identical(user_engine$config$user, user_file)
@@ -104,7 +117,10 @@ test_that("dictionary files handle a UTF-8 BOM and omitted frequencies", {
 
   expect_identical(segment("量子机器狗", user_engine), "量子机器狗")
   expect_identical(segment("超导量子比特", user_engine), "超导量子比特")
-  expect_identical(tagging("量子机器狗", tag_engine), stats::setNames("n", "量子机器狗"))
+  expect_identical(
+    tagging("量子机器狗", tag_engine),
+    stats::setNames("n", "量子机器狗")
+  )
 
   dict_file <- withr::local_tempfile()
   dict_contents <- c(
@@ -129,10 +145,26 @@ test_that("dictionary files reject zero frequencies and invalid formats", {
     gsub(user_too_many, "<user-too-many>", x, fixed = TRUE)
   }
 
-  expect_snapshot(worker(user = user_zero), error = TRUE, transform = scrub_paths)
-  expect_snapshot(worker(dict = dict_zero), error = TRUE, transform = scrub_paths)
-  expect_snapshot(worker(user = user_bad_frequency), error = TRUE, transform = scrub_paths)
-  expect_snapshot(worker(user = user_too_many), error = TRUE, transform = scrub_paths)
+  expect_snapshot(
+    worker(user = user_zero),
+    error = TRUE,
+    transform = scrub_paths
+  )
+  expect_snapshot(
+    worker(dict = dict_zero),
+    error = TRUE,
+    transform = scrub_paths
+  )
+  expect_snapshot(
+    worker(user = user_bad_frequency),
+    error = TRUE,
+    transform = scrub_paths
+  )
+  expect_snapshot(
+    worker(user = user_too_many),
+    error = TRUE,
+    transform = scrub_paths
+  )
 })
 
 test_that("multiple user dictionaries are loaded in order", {
@@ -150,14 +182,24 @@ test_that("multiple user dictionaries are loaded in order", {
 
 test_that("dict dictionary replaces the default dictionary", {
   dict_file <- withr::local_tempfile()
-  writeLines(c("我们 1000 r", "北京 1000 ns", "量子机器狗 1000 n"), dict_file, useBytes = TRUE)
+  writeLines(
+    c("我们 1000 r", "北京 1000 ns", "量子机器狗 1000 n"),
+    dict_file,
+    useBytes = TRUE
+  )
 
   default_engine <- worker()
   dict_engine <- worker(dict = dict_file)
 
   # Custom dict words are recognized.
-  expect_identical(segment("我们北京大学", default_engine), c("我们", "北京大学"))
-  expect_identical(segment("我们北京大学", dict_engine), c("我们", "北京", "大学"))
+  expect_identical(
+    segment("我们北京大学", default_engine),
+    c("我们", "北京大学")
+  )
+  expect_identical(
+    segment("我们北京大学", dict_engine),
+    c("我们", "北京", "大学")
+  )
 
   # Words NOT in the custom dict are cut to single characters.
   expect_identical(segment("你好", dict_engine), c("你", "好"))
@@ -227,7 +269,9 @@ test_that("worker validates topn", {
   expect_snapshot(worker(topn = Inf), error = TRUE)
   expect_snapshot(worker(type = "keywords", topn = 1e10), error = TRUE)
 
-  expect_no_warning(engine <- worker(type = "keywords", topn = .Machine$integer.max))
+  expect_no_warning(
+    engine <- worker(type = "keywords", topn = .Machine$integer.max)
+  )
   expect_identical(engine$config$topn, .Machine$integer.max)
 })
 

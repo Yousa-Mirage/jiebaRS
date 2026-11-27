@@ -15,7 +15,12 @@
 #'
 #' @return Keyword results in the requested format.
 #' @export
-keywords <- function(code, jiebar, ..., format = c("vector", "data.frame", "legacy")) {
+keywords <- function(
+  code,
+  jiebar,
+  ...,
+  format = c("vector", "data.frame", "legacy")
+) {
   rlang::check_dots_empty()
 
   format <- rlang::arg_match(format)

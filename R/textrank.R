@@ -15,7 +15,12 @@
 #'
 #' @return TextRank results in the requested format.
 #' @export
-textrank <- function(code, jiebar, ..., format = c("vector", "data.frame", "legacy")) {
+textrank <- function(
+  code,
+  jiebar,
+  ...,
+  format = c("vector", "data.frame", "legacy")
+) {
   rlang::check_dots_empty()
   format <- rlang::arg_match(format)
 

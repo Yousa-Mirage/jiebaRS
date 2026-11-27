@@ -17,7 +17,12 @@ if (length(file_arg) > 0L) {
 
 datasets <- c(
   weicheng = file.path(repo_root, "examples", "weicheng", "weicheng.txt"),
-  hongloumeng = file.path(repo_root, "examples", "hongloumeng", "hongloumeng.txt")
+  hongloumeng = file.path(
+    repo_root,
+    "examples",
+    "hongloumeng",
+    "hongloumeng.txt"
+  )
 )
 
 if (!requireNamespace("jiebaR", quietly = TRUE)) {
@@ -57,7 +62,10 @@ symbol_handle <- function(x, symbol) {
 }
 
 split_sentences <- function(text) {
-  pieces <- unlist(strsplit(text, "[。！？；\n]+", perl = TRUE), use.names = FALSE)
+  pieces <- unlist(
+    strsplit(text, "[。！？；\n]+", perl = TRUE),
+    use.names = FALSE
+  )
   pieces <- trimws(pieces)
   pieces[nzchar(pieces)]
 }
@@ -128,7 +136,11 @@ run_case <- function(dataset, mode, input, reps) {
   data.frame(
     dataset = dataset,
     mode = mode,
-    n_inputs = if (is.character(input) && length(input) == 1L) 1L else length(input),
+    n_inputs = if (is.character(input) && length(input) == 1L) {
+      1L
+    } else {
+      length(input)
+    },
     reps = reps,
     jiebaRS = bench_once(rs_fun, input, reps),
     jiebaR = bench_once(jr_fun, input, reps),
@@ -165,7 +177,11 @@ idx <- 1L
 for (dataset in names(datasets)) {
   info <- dataset_info[[dataset]]
   for (case in cases) {
-    input <- if (identical(case$mode, "whole")) info$text else build_texts(info$pieces, case$n)
+    input <- if (identical(case$mode, "whole")) {
+      info$text
+    } else {
+      build_texts(info$pieces, case$n)
+    }
     results[[idx]] <- run_case(dataset, case$mode, input, case$reps)
     idx <- idx + 1L
   }

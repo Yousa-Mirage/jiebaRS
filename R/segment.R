@@ -55,7 +55,13 @@
 #' segment(c(text1, text2), seg, batch = "list")
 #' segment(c(text1, text2), seg, batch = "data.frame")
 #' @export
-segment <- function(code, jiebar, ..., mod = NULL, batch = c("list", "data.frame", "flatten")) {
+segment <- function(
+  code,
+  jiebar,
+  ...,
+  mod = NULL,
+  batch = c("list", "data.frame", "flatten")
+) {
   rlang::check_dots_empty()
 
   if (!inherits(jiebar, "jieba_segmenter")) {
@@ -63,7 +69,9 @@ segment <- function(code, jiebar, ..., mod = NULL, batch = c("list", "data.frame
   }
 
   if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
-    cli::cli_abort("`code` must be a non-empty character vector without missing values.")
+    cli::cli_abort(
+      "`code` must be a non-empty character vector without missing values."
+    )
   }
 
   if (!missing(mod)) {
@@ -130,7 +138,12 @@ segment <- function(code, jiebar, ..., mod = NULL, batch = c("list", "data.frame
 #' segment_batch(texts, seg)
 #' segment_batch(texts, seg, batch = "flatten")
 #' @export
-segment_batch <- function(texts, jiebar, ..., batch = c("list", "data.frame", "flatten")) {
+segment_batch <- function(
+  texts,
+  jiebar,
+  ...,
+  batch = c("list", "data.frame", "flatten")
+) {
   rlang::check_dots_empty()
 
   batch <- rlang::arg_match(batch)

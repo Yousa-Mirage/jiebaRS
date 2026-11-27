@@ -1,9 +1,18 @@
 test_that("动漫大全 BDICT imports specialized terms", {
   fixture <- testthat::test_path("fixtures", "cidian", "动漫大全.bdict")
-  testthat::skip_if_not(file.exists(fixture), "Real cidian fixtures are not available.")
+  testthat::skip_if_not(
+    file.exists(fixture),
+    "Real cidian fixtures are not available."
+  )
 
   cutter <- worker()
-  texts <- c("圣斗士星矢", "百变小樱", "东京食尸鬼", "十万个冷笑话", "妖精的尾巴")
+  texts <- c(
+    "圣斗士星矢",
+    "百变小樱",
+    "东京食尸鬼",
+    "十万个冷笑话",
+    "妖精的尾巴"
+  )
   expect_identical(
     segment_batch(texts, cutter, batch = "list"),
     list(
@@ -24,7 +33,10 @@ test_that("动漫大全 BDICT imports specialized terms", {
 
 test_that("象棋 SCEL imports specialized terms", {
   fixture <- testthat::test_path("fixtures", "cidian", "象棋.scel")
-  testthat::skip_if_not(file.exists(fixture), "Real cidian fixtures are not available.")
+  testthat::skip_if_not(
+    file.exists(fixture),
+    "Real cidian fixtures are not available."
+  )
 
   cutter <- worker()
   texts <- c("白马卧槽", "兵八进一", "边马对还中炮")
@@ -47,8 +59,14 @@ test_that("象棋 SCEL imports specialized terms", {
 test_that("read_cidian returns dictionary entries and codes", {
   fixture1 <- testthat::test_path("fixtures", "cidian", "动漫大全.bdict")
   fixture2 <- testthat::test_path("fixtures", "cidian", "象棋.scel")
-  testthat::skip_if_not(file.exists(fixture1), "Real cidian fixtures are not available.")
-  testthat::skip_if_not(file.exists(fixture2), "Real cidian fixtures are not available.")
+  testthat::skip_if_not(
+    file.exists(fixture1),
+    "Real cidian fixtures are not available."
+  )
+  testthat::skip_if_not(
+    file.exists(fixture2),
+    "Real cidian fixtures are not available."
+  )
 
   dictionary <- read_cidian(fixture1)
 
@@ -57,7 +75,13 @@ test_that("read_cidian returns dictionary entries and codes", {
   expect_type(dictionary$entry, "character")
   expect_type(dictionary$code, "character")
 
-  words <- c("圣斗士星矢", "百变小樱", "东京食尸鬼", "十万个冷笑话", "妖精的尾巴")
+  words <- c(
+    "圣斗士星矢",
+    "百变小樱",
+    "东京食尸鬼",
+    "十万个冷笑话",
+    "妖精的尾巴"
+  )
   entry_index <- match(words, dictionary$entry)
   expect_identical(dictionary$entry[entry_index], words)
   expect_identical(

@@ -75,7 +75,9 @@ tagging <- function(
   }
 
   if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
-    cli::cli_abort("`code` must be a non-empty character vector without missing values.")
+    cli::cli_abort(
+      "`code` must be a non-empty character vector without missing values."
+    )
   }
 
   format <- rlang::arg_match(format, c("vector", "data.frame", "legacy"))

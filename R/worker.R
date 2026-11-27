@@ -135,7 +135,9 @@ worker <- function(
     hmm_model <- enc2utf8(hmm)
     hmm <- TRUE
   } else if (!rlang::is_bool(hmm)) {
-    cli::cli_abort("`hmm` must be `TRUE`, `FALSE`, or a custom HMM model file path.")
+    cli::cli_abort(
+      "`hmm` must be `TRUE`, `FALSE`, or a custom HMM model file path."
+    )
   }
 
   # Validate `topn` argument
@@ -155,7 +157,9 @@ worker <- function(
     cli::cli_abort("`min_keyword_length` must be a positive integer.")
   }
   if (min_keyword_length > .Machine$integer.max) {
-    cli::cli_abort("`min_keyword_length` must not exceed {(.Machine$integer.max)}.")
+    cli::cli_abort(
+      "`min_keyword_length` must not exceed {(.Machine$integer.max)}."
+    )
   }
   min_keyword_length <- as.integer(min_keyword_length)
 
@@ -163,7 +167,9 @@ worker <- function(
   idf_path <- ""
   if (!is.null(idf)) {
     if (!rlang::is_string(idf)) {
-      cli::cli_abort("`idf` must be `NULL` or a path to an IDF dictionary file.")
+      cli::cli_abort(
+        "`idf` must be `NULL` or a path to an IDF dictionary file."
+      )
     }
     if (!file.exists(idf)) {
       cli::cli_abort("`idf` must point to an existing IDF dictionary file.")
@@ -175,7 +181,9 @@ worker <- function(
   dict_path <- ""
   if (!is.null(dict)) {
     if (!rlang::is_string(dict)) {
-      cli::cli_abort("`dict` must be `NULL` or a path to a main dictionary file.")
+      cli::cli_abort(
+        "`dict` must be `NULL` or a path to a main dictionary file."
+      )
     }
     if (!file.exists(dict)) {
       cli::cli_abort("`dict` must point to an existing main dictionary file.")
@@ -192,7 +200,9 @@ worker <- function(
       )
     }
     if (!all(file.exists(user))) {
-      cli::cli_abort("Every path in `user` must point to an existing user dictionary file.")
+      cli::cli_abort(
+        "Every path in `user` must point to an existing user dictionary file."
+      )
     }
     user_paths <- enc2utf8(user)
   }

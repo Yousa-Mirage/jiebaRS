@@ -63,12 +63,18 @@ test_that("tagging supports vector input with batch aggregation", {
 
   expect_identical(
     tagging(input, engine1, batch = "flatten"),
-    stats::setNames(c("v", "m", "vn", "d", "v", "m"), c("这是", "一个", "测试", "再", "来", "一次"))
+    stats::setNames(
+      c("v", "m", "vn", "d", "v", "m"),
+      c("这是", "一个", "测试", "再", "来", "一次")
+    )
   )
 
   expect_identical(
     tagging(input, engine1, format = "legacy", batch = "flatten"),
-    stats::setNames(c("这是", "一个", "测试", "再", "来", "一次"), c("v", "m", "vn", "d", "v", "m"))
+    stats::setNames(
+      c("这是", "一个", "测试", "再", "来", "一次"),
+      c("v", "m", "vn", "d", "v", "m")
+    )
   )
 
   expect_identical(
@@ -134,12 +140,18 @@ test_that("tagging_batch forwards explicit formats", {
 
   expect_identical(
     tagging_batch(input, tagger, batch = "flatten"),
-    stats::setNames(c("v", "m", "vn", "d", "v", "m"), c("这是", "一个", "测试", "再", "来", "一次"))
+    stats::setNames(
+      c("v", "m", "vn", "d", "v", "m"),
+      c("这是", "一个", "测试", "再", "来", "一次")
+    )
   )
 
   expect_identical(
     tagging_batch(input, tagger, format = "legacy", batch = "flatten"),
-    stats::setNames(c("这是", "一个", "测试", "再", "来", "一次"), c("v", "m", "vn", "d", "v", "m"))
+    stats::setNames(
+      c("这是", "一个", "测试", "再", "来", "一次"),
+      c("v", "m", "vn", "d", "v", "m")
+    )
   )
 
   expect_identical(

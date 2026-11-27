@@ -63,7 +63,12 @@ test_that("count_ngrams skips n-grams containing NA tokens", {
 
 test_that("count_ngrams vector format uses raw term names", {
   expect_identical(
-    count_ngrams(c("sd", "sd", "sd", "rd"), n = 2:3, sep = "", format = "vector"),
+    count_ngrams(
+      c("sd", "sd", "sd", "rd"),
+      n = 2:3,
+      sep = "",
+      format = "vector"
+    ),
     stats::setNames(
       c(2L, 1L, 1L, 1L),
       c("sdsd", "sdrd", "sdsdsd", "sdsdrd")
@@ -98,7 +103,12 @@ test_that("count_ngrams can keep first-appearance order", {
   )
 
   expect_identical(
-    count_ngrams(c("a", "b", "b", "b", "a"), n = 1, sort = FALSE, format = "vector"),
+    count_ngrams(
+      c("a", "b", "b", "b", "a"),
+      n = 1,
+      sort = FALSE,
+      format = "vector"
+    ),
     stats::setNames(c(2L, 3L), c("a", "b"))
   )
 })

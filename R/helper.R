@@ -19,7 +19,9 @@ normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
 
   if (!is.null(stop_word_file)) {
     if (!rlang::is_string(stop_word_file)) {
-      cli::cli_abort("`stop_word_file` must be `NULL` or a single file path string.")
+      cli::cli_abort(
+        "`stop_word_file` must be `NULL` or a single file path string."
+      )
     }
 
     if (!file.exists(stop_word_file)) {
@@ -30,7 +32,11 @@ normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   words <- if (is.null(stop_word)) character() else stop_word
 
   if (!is.null(stop_word_file)) {
-    stop_words_from_file <- readLines(stop_word_file, warn = FALSE, encoding = "UTF-8")
+    stop_words_from_file <- readLines(
+      stop_word_file,
+      warn = FALSE,
+      encoding = "UTF-8"
+    )
     words <- c(words, stop_words_from_file)
   }
 

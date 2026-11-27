@@ -82,7 +82,11 @@ test_that("new_user_word snapshots invalid inputs", {
     error = TRUE
   )
   expect_snapshot(
-    new_user_word(engine1, c("量子机器狗", "超导量子比特"), freq = c(10L, 20L, 30L)),
+    new_user_word(
+      engine1,
+      c("量子机器狗", "超导量子比特"),
+      freq = c(10L, 20L, 30L)
+    ),
     error = TRUE
   )
   expect_snapshot(
