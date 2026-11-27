@@ -1,3 +1,7 @@
+# Build the stopword datasets in data/ from the text files in data-
+# raw/stopwords/, checking that each list is non-empty, trimmed, and free of
+# duplicates.
+
 ## Source commit:
 ## https://github.com/Northriven/Stopwords/tree/0f77b15d8658cdb14cd12f0338af014c902c9d40
 

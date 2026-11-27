@@ -1,3 +1,6 @@
+# TF-IDF keyword extraction: keywords(), keywords_batch(), and keywords_df(),
+# plus the input check and result formatting shared with textrank().
+
 #' Extract keywords from text
 #'
 #' Extract TF-IDF keywords from one or more in-memory strings with a keyword

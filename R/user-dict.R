@@ -1,3 +1,6 @@
+# new_user_word() and its alias add_word(): add custom words to an existing
+# worker in place.
+
 #' Add user word
 #'
 #' Add one or more custom words to a jieba worker.

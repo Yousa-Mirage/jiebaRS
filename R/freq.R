@@ -1,3 +1,5 @@
+# freq(): count how often each word occurs in a character vector.
+
 #' The frequency of words
 #'
 #' This function returns the frequency of words.

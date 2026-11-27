@@ -1,3 +1,5 @@
+//! Part-of-speech tagging for `tag` workers, for single strings and, in parallel, for batches.
+
 use extendr_api::{Error, Result};
 use jieba_rs::Tag;
 use rayon::prelude::*;

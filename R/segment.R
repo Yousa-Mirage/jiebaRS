@@ -1,3 +1,6 @@
+# Segmentation: segment() and segment_batch() split text into tokens with a
+# segmentation worker.
+
 #' Segment text with a jieba worker
 #'
 #' Segment one or more strings with a `jieba_worker` created by [worker()].

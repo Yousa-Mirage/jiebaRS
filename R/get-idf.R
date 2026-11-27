@@ -1,3 +1,6 @@
+# get_idf(): build an IDF dictionary from segmented documents, optionally
+# writing it in the format that worker(idf = ...) reads.
+
 #' Generate IDF dict
 #'
 #' Generate IDF dict from a list of documents.

@@ -1,3 +1,6 @@
+//! Segmentation for `mix`, `mp`, `hmm`, `full`, and `query` workers, for single strings and, in
+//! parallel, for batches.
+
 use extendr_api::{Error, Result};
 use rayon::prelude::*;
 

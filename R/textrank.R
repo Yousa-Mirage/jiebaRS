@@ -1,3 +1,5 @@
+# TextRank keyword extraction: textrank(), textrank_batch(), and textrank_df().
+
 #' Extract TextRank keywords from text
 #'
 #' Extract TextRank-ranked keywords from one or more in-memory strings with a

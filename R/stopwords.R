@@ -1,3 +1,6 @@
+# Documentation for the bundled stopword datasets stopwords_cn, stopwords_en,
+# and stopwords_full. The data are built by data-raw/stopwords.R.
+
 #' Built-in stopword lists
 #'
 #' Three UTF-8 character vectors of stopwords bundled with `jiebaRS`. They are

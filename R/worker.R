@@ -1,3 +1,6 @@
+# worker(): validate the configuration and create a jieba_worker, the S3 object
+# wrapping the native Rust worker that every text-processing function uses.
+
 #' Initialize a jiebaRS worker
 #'
 #' This function can initialize a jiebaRS worker. See Details for more

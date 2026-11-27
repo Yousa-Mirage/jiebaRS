@@ -1,3 +1,6 @@
+//! Adding user words, with optional tags and frequencies, to an existing worker for
+//! `new_user_word()`.
+
 use extendr_api::prelude::*;
 use extendr_api::wrapper::Nullable;
 use extendr_api::{Error, Result};

@@ -1,3 +1,7 @@
+//! Reading and validating UTF-8 input files: main and user dictionaries, custom IDF dictionaries,
+//! and HMM models. A leading byte order mark is stripped, and malformed lines are reported with
+//! their line numbers.
+
 use std::collections::HashMap;
 use std::fs;
 

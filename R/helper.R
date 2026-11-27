@@ -1,3 +1,6 @@
+# Internal helpers shared across the package: stop-word normalization and
+# validation of a worker's native handle.
+
 # Validate and normalize a list of stop words.
 normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   if (is.null(stop_word) && is.null(stop_word_file)) {

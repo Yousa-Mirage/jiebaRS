@@ -1,3 +1,6 @@
+//! TF-IDF and TextRank keyword extraction for single strings and, in parallel, for batches,
+//! including Python jieba-style normalization of TextRank weights.
+
 use extendr_api::{Error, Result};
 use jieba_rs::{Keyword, KeywordExtract, TextRank, TfIdf};
 use rayon::prelude::*;

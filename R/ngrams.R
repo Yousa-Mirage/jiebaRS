@@ -1,3 +1,5 @@
+# count_ngrams(): count contiguous n-grams in segmented text.
+
 .validate_ngrams_input <- function(x) {
   if (rlang::is_character(x)) {
     return(list(enc2utf8(x)))

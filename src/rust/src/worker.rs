@@ -1,3 +1,7 @@
+//! The native `JiebaWorker`: worker types, construction from the R configuration (dictionaries, HMM
+//! model, IDF file, stop words), and the token filters shared by segmentation, tagging, and keyword
+//! extraction.
+
 use std::collections::BTreeSet;
 use std::io::Cursor;
 

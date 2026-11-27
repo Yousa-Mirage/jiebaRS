@@ -1,3 +1,5 @@
+# Part-of-speech tagging: tagging() and tagging_batch().
+
 .format_one <- function(terms, tags, format) {
   switch(
     format,

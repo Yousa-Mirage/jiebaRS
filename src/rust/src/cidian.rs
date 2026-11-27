@@ -1,3 +1,6 @@
+//! Parsing input-method dictionaries (SCEL, QCEL, QPYD, BDICT, BCD) with the `cidian` crate, for
+//! `import_cidian()` and `read_cidian()`.
+
 use ::cidian as parser;
 use extendr_api::{Error, Result};
 

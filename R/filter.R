@@ -1,3 +1,5 @@
+# filter_segment(): remove selected words from segmentation results.
+
 #' Filter segmentation results
 #'
 #' Remove selected words from a segmented character vector or from each element

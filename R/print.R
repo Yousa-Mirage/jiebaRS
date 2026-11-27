@@ -1,3 +1,5 @@
+# print() method for jieba_worker objects.
+
 #' @export
 print.jieba_worker <- function(x, ...) {
   cat("<jieba_worker>\n", sep = "")

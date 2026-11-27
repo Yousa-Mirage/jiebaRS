@@ -1,3 +1,7 @@
+# Input-method dictionaries (cidian): import_cidian() adds the words of a SCEL,
+# QCEL, QPYD, BDICT, or BCD dictionary to an existing worker, and read_cidian()
+# reads its entries and codes into a data frame.
+
 .cidian_formats <- c("scel", "qcel", "qpyd", "bdict", "bcd")
 
 .check_cidian_path <- function(path) {
