@@ -10,6 +10,7 @@
 - `get_idf(path = ...)` 遇到含空白字符的词时会报错，避免写出无法被
   `worker(idf = ...)` 读取的 IDF 文件。
 - `tagging()` 对单个字符串输入也会校验 `batch` 参数，与 `segment()` 保持一致。
+- `get_idf()` 在文档数量较多时显著提速（2 万篇文档从约 19 秒降至 0.1 秒以内）。
 
 ## Changelog
 
@@ -25,6 +26,8 @@
   writing an IDF file that `worker(idf = ...)` cannot read.
 - `tagging()` now validates `batch` for single-string input as well, matching
   `segment()`.
+- `get_idf()` is much faster on many documents (20,000 documents went from
+  about 19 seconds to under 0.1 seconds).
 
 # jiebaRS 0.3.1
 

@@ -38,5 +38,5 @@
       get_idf(idf_docs, path = 5)
     Condition
       Error in `get_idf()`:
-      ! `path` must be `NULL` or a single file path string.
+      ! `path` must be `"NULL"` or a single file path string.
 

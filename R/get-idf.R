@@ -38,33 +38,33 @@ get_idf <- function(
   rlang::check_dots_empty()
 
   if (!rlang::is_list(x)) {
-    cli::cli_abort("`x` must be a list of character vectors.")
+    cli::cli_abort("{.arg x} must be a list of character vectors.")
   }
 
   if (!is.null(path) && !rlang::is_string(path)) {
-    cli::cli_abort("`path` must be `NULL` or a single file path string.")
+    cli::cli_abort(
+      "{.arg path} must be `{.val NULL}` or a single file path string."
+    )
   }
 
   n_docs <- length(x)
   if (n_docs == 0L) {
-    cli::cli_abort("`x` must contain at least one document.")
+    cli::cli_abort("{.arg x} must contain at least one document.")
   }
 
   # Validate that every element is a character vector and strip non-words
   # (NA / empty string) up front so they never enter the document-frequency
   # count. UTF-8 normalize for a consistent vocabulary.
-  all_words <- character()
-  for (i in seq_len(n_docs)) {
-    doc <- x[[i]]
-    if (!rlang::is_character(doc)) {
-      cli::cli_abort("Every element of `x` must be a character vector.")
-    }
-    doc <- enc2utf8(doc)
-    doc <- doc[!is.na(doc) & nzchar(doc)]
-    if (length(doc)) {
-      all_words <- c(all_words, unique(doc))
-    }
+  if (!all(vapply(x, rlang::is_character, logical(1)))) {
+    cli::cli_abort("Every element of {.arg x} must be a character vector.")
   }
+  # Collect each document's unique words, then concatenate once; growing a
+  # vector inside the loop would be quadratic in the number of documents.
+  doc_words <- lapply(x, function(doc) {
+    doc <- enc2utf8(doc)
+    unique(doc[!is.na(doc) & nzchar(doc)])
+  })
+  all_words <- unlist(doc_words, use.names = FALSE)
 
   if (length(all_words) == 0L) {
     result <- data.frame(name = character(), count = double())
@@ -95,7 +95,7 @@ get_idf <- function(
   }
 
   if (!nzchar(path)) {
-    cli::cli_abort("`path` must not be an empty string.")
+    cli::cli_abort("{.arg path} must not be an empty string.")
   }
 
   # IDF files are whitespace-separated `word idf_value` lines, so a word that
