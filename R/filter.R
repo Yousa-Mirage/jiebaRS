@@ -40,17 +40,23 @@ filter_segment <- function(
   input = deprecated()
 ) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    filter_words,
-    old_x = input,
-    fn = "filter_segment",
-    old_x_name = "input",
-    second_name = "filter_words",
-    old_second_name = NULL
-  )
-  x <- args$x
-  filter_words <- args$second
+  if (
+    !missing(input) ||
+      missing(x) ||
+      missing(filter_words)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      filter_words,
+      old_x = input,
+      fn = "filter_segment",
+      old_x_name = "input",
+      second_name = "filter_words",
+      old_second_name = NULL
+    )
+    x <- args$x
+    filter_words <- args$second
+  }
 
   if (!rlang::is_character(filter_words)) {
     cli::cli_abort("{.arg filter_words} must be a character vector.")

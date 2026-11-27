@@ -61,18 +61,25 @@ segment <- function(
   jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    worker,
-    old_x = code,
-    old_second = jiebar,
-    fn = "segment",
-    old_x_name = "code",
-    second_name = "worker",
-    old_second_name = "jiebar"
-  )
-  x <- args$x
-  worker <- args$second
+  if (
+    !missing(code) ||
+      !missing(jiebar) ||
+      missing(x) ||
+      missing(worker)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      worker,
+      old_x = code,
+      old_second = jiebar,
+      fn = "segment",
+      old_x_name = "code",
+      second_name = "worker",
+      old_second_name = "jiebar"
+    )
+    x <- args$x
+    worker <- args$second
+  }
 
   if (!inherits(worker, "jieba_segmenter")) {
     cli::cli_abort("{.arg worker} must be a {.cls jieba_segmenter} object.")
@@ -149,18 +156,25 @@ segment_batch <- function(
   jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    worker,
-    old_x = texts,
-    old_second = jiebar,
-    fn = "segment_batch",
-    old_x_name = "texts",
-    second_name = "worker",
-    old_second_name = "jiebar"
-  )
-  x <- args$x
-  worker <- args$second
+  if (
+    !missing(texts) ||
+      !missing(jiebar) ||
+      missing(x) ||
+      missing(worker)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      worker,
+      old_x = texts,
+      old_second = jiebar,
+      fn = "segment_batch",
+      old_x_name = "texts",
+      second_name = "worker",
+      old_second_name = "jiebar"
+    )
+    x <- args$x
+    worker <- args$second
+  }
 
   batch <- rlang::arg_match(batch)
   segment(x, worker, batch = batch)
