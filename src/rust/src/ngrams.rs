@@ -114,11 +114,25 @@ pub struct NgramCounts {
 /// window containing a missing token is skipped. Terms join their tokens with
 /// `sep`, except that a 1-gram is the token itself.
 pub fn count_ngrams(docs: &[Vec<Token<'_>>], sizes: &[usize], sep: &str) -> Vec<NgramCounts> {
-    sizes
-        .par_iter()
-        .map(|&n| count_one_size(docs, n, sep))
-        .collect()
+    // Sizes are counted in parallel only when there is enough work to
+    // outweigh starting the thread pool.
+    let tokens: usize = docs.iter().map(Vec::len).sum();
+    if sizes.len() > 1 && tokens >= NGRAM_PARALLEL_MIN_TOKENS && rayon::current_num_threads() > 1 {
+        sizes
+            .par_iter()
+            .map(|&n| count_one_size(docs, n, sep))
+            .collect()
+    } else {
+        sizes
+            .iter()
+            .map(|&n| count_one_size(docs, n, sep))
+            .collect()
+    }
 }
+
+/// About the number of tokens in 16 KiB of Chinese text. Counting a token is
+/// cheap, so this is a conservative bound for when parallel counting pays off.
+const NGRAM_PARALLEL_MIN_TOKENS: usize = 4 * 1024;
 
 fn count_one_size(docs: &[Vec<Token<'_>>], n: usize, sep: &str) -> NgramCounts {
     let mut index: AHashMap<&[Token<'_>], usize> = AHashMap::new();

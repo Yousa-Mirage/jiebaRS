@@ -300,7 +300,7 @@ The total token counts are close (within 0.2%), and the vocabularies overlap hea
 
 ### Speed
 
-These are measured times (medians) for jiebaRS and jiebaR on the full texts of *Fortress Besieged* and *Dream of the Red Chamber*. Every input mode covers exactly the same text once: the whole novel as one string, split into paragraphs, or split into sentences. jiebaR has no batch API, so it is called once per string; jiebaRS is timed both that way and as one batch call, which is processed in parallel. Speedups are relative to jiebaR.
+These are measured times (medians) for jiebaRS and jiebaR on the full texts of *Fortress Besieged* and *Dream of the Red Chamber*. Every input mode covers the same text: the whole novel as one string, split into paragraphs, or split into sentences. jiebaR has no batch API, so it is called once per string; jiebaRS is timed both that way and as one batch call. Time units are in milliseconds and speedups are relative to jiebaR.
 
 ```{r}
 #| label: bench-speed
@@ -329,9 +329,9 @@ knitr::kable(
     Corpus = corpus_en[wide$corpus],
     Task = task_en[wide$task],
     Input = sprintf("%s (%s)", mode_en[wide$mode], formatC(wide$n_inputs, big.mark = ",", format = "d")),
-    `jiebaR (ms)` = ms(wide$median_s.jiebaR),
-    `jiebaRS per string (ms)` = ms(wide$median_s.jiebaRS_loop),
-    `jiebaRS batch (ms)` = ms(wide$median_s.jiebaRS_batch),
+    `jiebaR` = ms(wide$median_s.jiebaR),
+    `jiebaRS per string` = ms(wide$median_s.jiebaRS_loop),
+    `jiebaRS batch` = ms(wide$median_s.jiebaRS_batch),
     `Per-string speedup` = times(loop),
     `Batch speedup` = times(batch),
     check.names = FALSE
@@ -341,9 +341,9 @@ knitr::kable(
 )
 ```
 
-On a single long text, jiebaRS is about `r span(batch[is_whole])`x faster for all three tasks. On many strings, a batch call runs in parallel and is `r span(batch[!is_whole])`x faster. Called once per string, segmentation is still `r span(loop[!is_whole & wide$task == "segment"])`x faster, but tagging and keyword extraction have a higher fixed cost per call and can be slower than jiebaR on many very short inputs (down to `r times(min(loop))`). When processing many strings, pass the whole character vector in one call.
+On a single long text, jiebaRS automatically splits it where the result cannot change and processes the pieces in parallel: segmentation is `r span(batch[is_whole & wide$task == "segment"])`x and tagging `r span(batch[is_whole & wide$task == "tagging"])`x faster than jiebaR. Keyword extraction needs the whole text and is not split; it is `r span(batch[is_whole & wide$task == "keywords"])`x faster. On many strings, a batch call runs in parallel and is `r span(batch[!is_whole])`x faster. Called once per string, segmentation is still `r span(loop[!is_whole & wide$task == "segment"])`x faster, but tagging and keyword extraction have a higher fixed cost per call and can be slower than jiebaR on many very short inputs (down to `r times(min(loop))`). When processing many strings, pass the whole character vector in one call.
 
-Test environment: `r env[["cpu"]]` (`r env[["cores"]]` cores), `r env[["os"]]`, `r env[["r"]]`, jiebaRS `r env[["jiebaRS"]]`, jiebaR `r env[["jiebaR"]]`, measured on `r env[["date"]]`. Run `Rscript tools/bench/benchmark.R` to reproduce; the results are saved in `tools/bench/results.csv`.
+Test environment: `r env[["cpu"]]`, `r env[["os"]]`, `r env[["r"]]`, jiebaRS `r env[["jiebaRS"]]`, jiebaR `r env[["jiebaR"]]`.
 
 ## Acknowledgments
 

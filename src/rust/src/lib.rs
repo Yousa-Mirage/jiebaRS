@@ -2,6 +2,7 @@ mod cidian;
 mod file_reader;
 mod keywords;
 mod ngrams;
+mod parallel;
 mod segment;
 mod symbol;
 mod tag;

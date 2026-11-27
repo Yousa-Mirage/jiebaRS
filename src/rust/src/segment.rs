@@ -2,8 +2,8 @@
 //! parallel, for batches.
 
 use extendr_api::{Error, Result};
-use rayon::prelude::*;
 
+use crate::parallel;
 use crate::worker::{JiebaWorker, SegmentMode, WorkerFamily, is_whitespace_token};
 
 fn segment_with_mode<'a>(worker: &JiebaWorker, mode: SegmentMode, text: &'a str) -> Vec<&'a str> {
@@ -41,18 +41,19 @@ impl JiebaWorker {
         }
     }
 
+    /// Segment one text. A long text is split at safe points and its pieces
+    /// are segmented in parallel; see [`parallel::map_split`].
     pub fn segment_text<'a>(&'a self, text: &'a str) -> Result<Vec<&'a str>> {
-        let mode = self.get_segment_mode()?;
-        let tokens = segment_with_mode(self, mode, text);
-        Ok(tokens)
+        Ok(self.segment_texts(&[text])?.pop().unwrap_or_default())
     }
 
-    pub fn segment_texts<'a>(&'a self, texts: &'a [&'a str]) -> Result<Vec<Vec<&'a str>>> {
+    /// Segment several texts, in parallel when the input is large enough.
+    pub fn segment_texts<'a>(&'a self, texts: &[&'a str]) -> Result<Vec<Vec<&'a str>>> {
         let mode = self.get_segment_mode()?;
-        let tokens = texts
-            .par_iter()
-            .map(|&text| segment_with_mode(self, mode, text))
-            .collect::<Vec<_>>();
-        Ok(tokens)
+        Ok(parallel::map_split(
+            texts,
+            parallel::SEGMENT_MIN_BYTES,
+            |text| segment_with_mode(self, mode, text),
+        ))
     }
 }

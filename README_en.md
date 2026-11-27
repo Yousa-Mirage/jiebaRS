@@ -391,42 +391,43 @@ protagonist name “鸿渐” into a single word, while jiebaR splits it into
 
 These are measured times (medians) for jiebaRS and jiebaR on the full
 texts of *Fortress Besieged* and *Dream of the Red Chamber*. Every input
-mode covers exactly the same text once: the whole novel as one string,
-split into paragraphs, or split into sentences. jiebaR has no batch API,
-so it is called once per string; jiebaRS is timed both that way and as
-one batch call, which is processed in parallel. Speedups are relative to
+mode covers the same text: the whole novel as one string, split into
+paragraphs, or split into sentences. jiebaR has no batch API, so it is
+called once per string; jiebaRS is timed both that way and as one batch
+call. Time units are in milliseconds and speedups are relative to
 jiebaR.
 
-| Corpus | Task | Input | jiebaR (ms) | jiebaRS per string (ms) | jiebaRS batch (ms) | Per-string speedup | Batch speedup |
+| Corpus | Task | Input | jiebaR | jiebaRS per string | jiebaRS batch | Per-string speedup | Batch speedup |
 |:---|:---|:---|---:|---:|---:|---:|---:|
-| Fortress Besieged | Segmentation | Whole text (1) | 43.0 | 10.8 | 10.9 | 4.0x | 4.0x |
-| Fortress Besieged | Segmentation | Paragraphs (245) | 48.6 | 11.4 | 5.1 | 4.2x | 9.4x |
-| Fortress Besieged | Segmentation | Sentences (8,849) | 154.2 | 53.6 | 6.1 | 2.9x | 25.5x |
-| Fortress Besieged | POS tagging | Whole text (1) | 58.1 | 16.6 | 16.7 | 3.5x | 3.5x |
-| Fortress Besieged | POS tagging | Paragraphs (245) | 60.5 | 20.7 | 8.5 | 2.9x | 7.1x |
-| Fortress Besieged | POS tagging | Sentences (8,849) | 153.7 | 220.5 | 28.5 | 0.7x | 5.4x |
-| Fortress Besieged | Keywords | Whole text (1) | 54.1 | 13.4 | 13.5 | 4.0x | 4.0x |
-| Fortress Besieged | Keywords | Paragraphs (245) | 62.6 | 28.4 | 5.4 | 2.2x | 11.7x |
-| Dream of the Red Chamber | Segmentation | Whole text (1) | 153.6 | 39.8 | 40.1 | 3.9x | 3.8x |
-| Dream of the Red Chamber | Segmentation | Paragraphs (2,654) | 204.1 | 55.6 | 15.8 | 3.7x | 12.9x |
-| Dream of the Red Chamber | Segmentation | Sentences (16,095) | 380.7 | 129.0 | 20.2 | 3.0x | 18.8x |
-| Dream of the Red Chamber | POS tagging | Whole text (1) | 204.6 | 67.2 | 67.5 | 3.0x | 3.0x |
-| Dream of the Red Chamber | POS tagging | Paragraphs (2,654) | 239.7 | 131.2 | 32.1 | 1.8x | 7.5x |
-| Dream of the Red Chamber | POS tagging | Sentences (16,095) | 412.6 | 472.1 | 70.4 | 0.9x | 5.9x |
-| Dream of the Red Chamber | Keywords | Whole text (1) | 180.3 | 53.2 | 52.9 | 3.4x | 3.4x |
-| Dream of the Red Chamber | Keywords | Paragraphs (2,654) | 248.5 | 300.6 | 18.2 | 0.8x | 13.6x |
+| Fortress Besieged | Segmentation | Whole text (1) | 43.0 | 3.8 | 3.9 | 11.3x | 11.1x |
+| Fortress Besieged | Segmentation | Paragraphs (245) | 49.1 | 9.7 | 4.2 | 5.0x | 11.8x |
+| Fortress Besieged | Segmentation | Sentences (8,849) | 154.3 | 54.2 | 6.1 | 2.9x | 25.1x |
+| Fortress Besieged | POS tagging | Whole text (1) | 59.2 | 6.9 | 7.0 | 8.6x | 8.4x |
+| Fortress Besieged | POS tagging | Paragraphs (245) | 61.2 | 17.7 | 6.9 | 3.5x | 8.9x |
+| Fortress Besieged | POS tagging | Sentences (8,849) | 155.6 | 220.2 | 29.3 | 0.7x | 5.3x |
+| Fortress Besieged | Keywords | Whole text (1) | 54.7 | 13.1 | 13.2 | 4.2x | 4.1x |
+| Fortress Besieged | Keywords | Paragraphs (245) | 61.1 | 31.1 | 5.6 | 2.0x | 10.8x |
+| Dream of the Red Chamber | Segmentation | Whole text (1) | 154.2 | 19.2 | 19.8 | 8.0x | 7.8x |
+| Dream of the Red Chamber | Segmentation | Paragraphs (2,654) | 216.2 | 60.1 | 19.5 | 3.6x | 11.1x |
+| Dream of the Red Chamber | Segmentation | Sentences (16,095) | 391.2 | 135.2 | 23.7 | 2.9x | 16.5x |
+| Dream of the Red Chamber | POS tagging | Whole text (1) | 196.4 | 31.9 | 31.8 | 6.2x | 6.2x |
+| Dream of the Red Chamber | POS tagging | Paragraphs (2,654) | 237.0 | 131.6 | 35.6 | 1.8x | 6.7x |
+| Dream of the Red Chamber | POS tagging | Sentences (16,095) | 419.3 | 471.9 | 74.6 | 0.9x | 5.6x |
+| Dream of the Red Chamber | Keywords | Whole text (1) | 177.9 | 50.9 | 50.8 | 3.5x | 3.5x |
+| Dream of the Red Chamber | Keywords | Paragraphs (2,654) | 250.2 | 312.7 | 17.8 | 0.8x | 14.1x |
 
-On a single long text, jiebaRS is about 3.0–4.0x faster for all three
-tasks. On many strings, a batch call runs in parallel and is 5.4–25.5x
-faster. Called once per string, segmentation is still 2.9–4.2x faster,
-but tagging and keyword extraction have a higher fixed cost per call and
-can be slower than jiebaR on many very short inputs (down to 0.7x). When
-processing many strings, pass the whole character vector in one call.
+On a single long text, jiebaRS automatically splits it where the result
+cannot change and processes the pieces in parallel: segmentation is
+7.8–11.1x and tagging 6.2–8.4x faster than jiebaR. Keyword extraction
+needs the whole text and is not split; it is 3.5–4.1x faster. On many
+strings, a batch call runs in parallel and is 5.3–25.1x faster. Called
+once per string, segmentation is still 2.9–5.0x faster, but tagging and
+keyword extraction have a higher fixed cost per call and can be slower
+than jiebaR on many very short inputs (down to 0.7x). When processing
+many strings, pass the whole character vector in one call.
 
-Test environment: Apple M5 (10 cores), macOS Golden Gate 27.2.1, R
-version 4.6.2 (2026-10-29), jiebaRS 0.4.0, jiebaR 0.11, measured on
-2026-11-28. Run `Rscript tools/bench/benchmark.R` to reproduce; the
-results are saved in `tools/bench/results.csv`.
+Test environment: Apple M5, macOS Golden Gate 27.2.1, R version 4.6.2
+(2026-10-29), jiebaRS 0.4.0, jiebaR 0.11.
 
 ## Acknowledgments
 

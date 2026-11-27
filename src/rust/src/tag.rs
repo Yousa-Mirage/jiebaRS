@@ -2,8 +2,8 @@
 
 use extendr_api::{Error, Result};
 use jieba_rs::Tag;
-use rayon::prelude::*;
 
+use crate::parallel;
 use crate::worker::{JiebaWorker, WorkerFamily, is_whitespace_token};
 
 fn tag_with_engine<'a>(worker: &'a JiebaWorker, text: &'a str) -> Vec<Tag<'a>> {
@@ -29,18 +29,20 @@ impl JiebaWorker {
         }
     }
 
+    /// Tag one text. A long text is split at safe points and its pieces are
+    /// tagged in parallel; see [`parallel::map_split`].
     pub fn tag_text<'a>(&'a self, text: &'a str) -> Result<Vec<Tag<'a>>> {
-        self.ensure_tag_worker()?;
-
-        Ok(tag_with_engine(self, text))
+        Ok(self.tag_texts(&[text])?.pop().unwrap_or_default())
     }
 
-    pub fn tag_texts<'a>(&'a self, texts: &'a [&'a str]) -> Result<Vec<Vec<Tag<'a>>>> {
+    /// Tag several texts, in parallel when the input is large enough.
+    pub fn tag_texts<'a>(&'a self, texts: &[&'a str]) -> Result<Vec<Vec<Tag<'a>>>> {
         self.ensure_tag_worker()?;
 
-        Ok(texts
-            .par_iter()
-            .map(|&text| tag_with_engine(self, text))
-            .collect())
+        Ok(parallel::map_split(
+            texts,
+            parallel::TAG_MIN_BYTES,
+            |text| tag_with_engine(self, text),
+        ))
     }
 }

@@ -8,6 +8,8 @@ use std::borrow::Cow;
 use rayon::prelude::*;
 use unicode_general_category::{GeneralCategory, get_general_category};
 
+use crate::parallel;
+
 /// Whether `c` belongs to a Letter, Mark, or Number general category.
 #[inline]
 fn is_word_char(c: char) -> bool {
@@ -58,16 +60,32 @@ pub fn prepare_texts<'a>(texts: &[&'a str], keep_symbols: bool) -> Vec<Cow<'a, s
     if keep_symbols {
         texts.iter().map(|&text| Cow::Borrowed(text)).collect()
     } else {
-        texts.par_iter().map(|&text| strip_symbols(text)).collect()
+        parallel::map_texts(texts, parallel::STRIP_MIN_BYTES, strip_symbols)
     }
 }
 
 /// Apply [`strip_symbols`] to a single text unless symbols are kept.
 pub fn prepare_text<'a>(text: &'a str, keep_symbols: bool) -> Cow<'a, str> {
     if keep_symbols {
+        return Cow::Borrowed(text);
+    }
+    if !parallel::worth_parallel(text.len(), parallel::STRIP_MIN_BYTES) {
+        return strip_symbols(text);
+    }
+
+    // Every character is handled on its own, so the text can be cut anywhere.
+    let pieces = parallel::char_pieces(text, parallel::STRIP_MIN_BYTES / 4);
+    let stripped: Vec<Cow<'a, str>> = pieces
+        .par_iter()
+        .map(|&piece| strip_symbols(piece))
+        .collect();
+    if stripped
+        .iter()
+        .all(|piece| matches!(piece, Cow::Borrowed(_)))
+    {
         Cow::Borrowed(text)
     } else {
-        strip_symbols(text)
+        Cow::Owned(stripped.concat())
     }
 }
 

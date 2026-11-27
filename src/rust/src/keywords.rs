@@ -4,8 +4,8 @@
 use extendr_api::prelude::*;
 use extendr_api::{Error, Result};
 use jieba_rs::{Keyword, KeywordExtract, TextRank, TfIdf};
-use rayon::prelude::*;
 
+use crate::parallel;
 use crate::worker::JiebaWorker;
 
 impl JiebaWorker {
@@ -49,7 +49,8 @@ impl JiebaWorker {
     where
         F: Fn(&str) -> Vec<Keyword> + Sync,
     {
-        texts.par_iter().map(|&text| extract(text)).collect()
+        // Keyword weights depend on the whole text, so texts are never split.
+        parallel::map_texts(texts, parallel::KEYWORDS_MIN_BYTES, extract)
     }
 
     pub fn extract_keywords(&self, text: &str) -> Result<Vec<Keyword>> {
