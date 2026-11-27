@@ -15,6 +15,9 @@
 
 ### 新增
 
+- `worker()` 和 `get_idf()` 在 `stop_word` 看起来像文件路径时会发出警告（例如以 `.txt`
+  结尾或指向一个已有文件）。jiebaR 中 `stop_word` 接收文件路径，而 jiebaRS 中它接收
+  停用词本身，文件路径应传给 `stop_word_file`。
 - `keywords()` 和 `textrank()` 现在支持多个字符串的并行批量提取，每个字符串作为
   一篇文档；新增 `keywords_batch()` 和 `textrank_batch()`。批量提取比逐个调用快
   约 7 倍。
@@ -59,6 +62,10 @@
 
 ### New features
 
+- `worker()` and `get_idf()` now warn when `stop_word` looks like a file path,
+  for example when it ends in `.txt` or names an existing file. In jiebaR,
+  `stop_word` took a file path; in jiebaRS it takes the stop words themselves,
+  and a file path belongs in `stop_word_file`.
 - `keywords()` and `textrank()` now accept multiple strings, extracting keywords
   from each document in parallel, and the new `keywords_batch()` and
   `textrank_batch()` wrappers are available. Batch extraction is about 7x faster

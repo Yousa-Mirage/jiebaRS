@@ -2,13 +2,29 @@
 # validation of a worker's native handle.
 
 # Validate and normalize a list of stop words.
-normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
+normalize_stop_words <- function(
+  stop_word = NULL,
+  stop_word_file = NULL,
+  call = rlang::caller_env()
+) {
   if (is.null(stop_word) && is.null(stop_word_file)) {
     return(character())
   }
 
   if (!is.null(stop_word) && !rlang::is_character(stop_word)) {
     cli::cli_abort("{.arg stop_word} must be `NULL` or a character vector.")
+  }
+
+  if (looks_like_stop_word_file(stop_word)) {
+    cli::cli_warn(
+      c(
+        "{.arg stop_word} looks like a file path: {.val {stop_word}}.",
+        "i" = "{.arg stop_word} takes the stop words themselves in {.pkg jiebaRS}.",
+        "i" = "To read stop words from a file, pass its path to
+          {.arg stop_word_file} instead."
+      ),
+      call = call
+    )
   }
 
   if (!is.null(stop_word_file)) {
@@ -42,6 +58,14 @@ normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   words <- trimws(words)
   words <- words[!is.na(words) & nzchar(words)]
   unique(words)
+}
+
+# Whether `x` is a single string that looks like a stop-word file.
+# In `jiebaR`, `stop_word` took a file path, so old code may still pass one.
+looks_like_stop_word_file <- function(x) {
+  rlang::is_string(x) &&
+    (grepl("^.+\\.(txt|dic|dict|utf8|csv|tsv)$", x, ignore.case = TRUE) ||
+      (file.exists(x) && !dir.exists(x)))
 }
 
 # Return the native handle of a `jieba_worker`, or abort with a clear message

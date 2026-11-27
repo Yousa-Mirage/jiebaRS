@@ -117,3 +117,41 @@ test_that("stop words match case-insensitively for every worker type", {
     )
   )
 })
+
+test_that("stop_word warns when it looks like a file path", {
+  withr::local_options(rlib_warning_verbosity = "verbose")
+
+  expect_snapshot(engine <- worker(stop_word = "stop_words.txt"))
+  # The string is still used as a single stop word, as before.
+  expect_identical(engine$config$stop_word, "stop_words.txt")
+
+  expect_snapshot(
+    get_idf(list(c("a", "b")), stop_word = "my_stops.UTF8")
+  )
+
+  # An existing regular file triggers the warning even without an extension.
+  stop_file <- withr::local_tempfile()
+  writeLines("的", stop_file)
+  expect_warning(worker(stop_word = stop_file), "looks like a file path")
+})
+
+test_that("stop_word does not warn for ordinary stop words", {
+  for (words in list(
+    "的",
+    "/",
+    "//",
+    "a.b",
+    "Mr.",
+    stopwords_full,
+    c("stop_words.txt", "other")
+  )) {
+    expect_no_warning(worker(stop_word = words))
+  }
+
+  # A directory is not a stop-word file.
+  expect_no_warning(worker(stop_word = tempdir()))
+
+  stop_file <- withr::local_tempfile(fileext = ".txt")
+  writeLines("的", stop_file)
+  expect_no_warning(worker(stop_word_file = stop_file))
+})
