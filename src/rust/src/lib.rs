@@ -299,8 +299,8 @@ fn add_user_words(
     words: Strings,
     tags: Strings,
     freq: Nullable<Integers>,
-) -> Result<()> {
-    worker.add_user_words(&words, &tags, &freq)
+) {
+    worker.add_user_words(&words, &tags, &freq);
 }
 
 /// Import an input-method dictionary into an existing native jieba worker.
