@@ -11,8 +11,6 @@ impl JiebaWorker {
         tags: &Strings,
         freq: &Nullable<Integers>,
     ) -> Result<()> {
-        self.validate()?;
-
         if words.is_empty() {
             return Ok(());
         }

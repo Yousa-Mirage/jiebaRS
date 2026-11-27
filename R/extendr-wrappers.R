@@ -35,6 +35,18 @@ NULL
 #' @keywords internal
 new_worker <- function(worker_type, use_hmm, hmm_model, idf_path, dict_path, user_paths, top_n, min_keyword_length, stop_words) .Call(wrap__new_worker, worker_type, use_hmm, hmm_model, idf_path, dict_path, user_paths, top_n, min_keyword_length, stop_words)
 
+#' Check whether a native worker handle still points to a live worker.
+#'
+#' External pointers are not serializable: after `saveRDS()`/`readRDS()`,
+#' `save()`/`load()`, or a session restart, the restored handle is null.
+#'
+#' @param ptr The `ptr` element of a `jieba_worker` object.
+#'
+#' @return `TRUE` if `ptr` is a non-null external pointer, otherwise `FALSE`.
+#' @noRd
+#' @keywords internal
+worker_ptr_is_valid <- function(ptr) .Call(wrap__worker_ptr_is_valid, ptr)
+
 #' Segment text with an internal native worker.
 #'
 #' Internal bridge used by `segment()` to segment a single UTF-8 string.

@@ -40,7 +40,7 @@ keywords <- function(
   code <- enc2utf8(code)
   code <- symbol_handle(code, jiebar$config$symbol)
 
-  result <- keywords_worker(code, jiebar$ptr)
+  result <- keywords_worker(code, worker_ptr(jiebar))
   keywords <- result$keyword
   weights <- result$weight
 

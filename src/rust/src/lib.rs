@@ -64,6 +64,27 @@ fn new_worker(
     })
 }
 
+/// Check whether a native worker handle still points to a live worker.
+///
+/// External pointers are not serializable: after `saveRDS()`/`readRDS()`,
+/// `save()`/`load()`, or a session restart, the restored handle is null.
+///
+/// @param ptr The `ptr` element of a `jieba_worker` object.
+///
+/// @return `TRUE` if `ptr` is a non-null external pointer, otherwise `FALSE`.
+/// @noRd
+/// @keywords internal
+#[extendr]
+fn worker_ptr_is_valid(ptr: Robj) -> bool {
+    if ptr.rtype() != Rtype::ExternalPtr {
+        return false;
+    }
+    // SAFETY: `ptr` is an EXTPTRSXP (checked above); reading its address does
+    // not dereference it.
+    let addr = unsafe { extendr_api::R_ExternalPtrAddr(ptr.get()) };
+    !addr.is_null()
+}
+
 /// Segment text with an internal native worker.
 ///
 /// Internal bridge used by `segment()` to segment a single UTF-8 string.
@@ -260,6 +281,7 @@ extendr_module! {
     mod jieba_rs;
 
     fn new_worker;
+    fn worker_ptr_is_valid;
     fn segment_worker;
     fn segment_batch_worker;
     fn tagging_worker;

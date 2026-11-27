@@ -180,3 +180,94 @@
 
     `bylines` is deprecated in `jiebaRS` and no longer has any effect. Control batch aggregation explicitly in specific functions.
 
+# workers restored from serialization fail with a clear error
+
+    Code
+      segment("测试", seg)
+    Condition
+      Error in `segment()`:
+      ! `jiebar` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      segment(c("测试", "文本"), seg)
+    Condition
+      Error in `segment()`:
+      ! `jiebar` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      tagging("测试", tagger)
+    Condition
+      Error in `tagging()`:
+      ! `jiebar` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      keywords("测试文本", keys)
+    Condition
+      Error in `keywords()`:
+      ! `jiebar` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      textrank("测试文本", ranker)
+    Condition
+      Error in `textrank()`:
+      ! `jiebar` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      new_user_word(seg, "测试词")
+    Condition
+      Error in `new_user_word()`:
+      ! `worker` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      import_cidian(seg, fake_cidian)
+    Condition
+      Error in `import_cidian()`:
+      ! `worker` is no longer a usable worker.
+      x Its native handle is invalid, which happens after the worker is restored by `readRDS()`, `load()`, or a saved workspace.
+      i Workers cannot be serialized; create a new one with `worker()`.
+
+---
+
+    Code
+      print(seg)
+    Output
+      <jieba_worker>
+        type: mix
+        status: invalid (restored from a saved object; create a new worker)
+        hmm: TRUE
+        symbol: FALSE
+
+---
+
+    Code
+      print(worker())
+    Output
+      <jieba_worker>
+        type: mix
+        hmm: TRUE
+        symbol: FALSE
+

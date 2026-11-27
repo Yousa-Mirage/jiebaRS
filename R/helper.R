@@ -49,3 +49,26 @@ normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   words <- words[!is.na(words) & nzchar(words)]
   unique(words)
 }
+
+# Return the native handle of a `jieba_worker`, or abort with a clear message
+# when the handle is no longer usable.
+worker_ptr <- function(
+  worker,
+  arg = rlang::caller_arg(worker),
+  call = rlang::caller_env()
+) {
+  ptr <- worker$ptr
+  if (!worker_ptr_is_valid(ptr)) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} is no longer a usable worker.",
+        "x" = "Its native handle is invalid, which happens after the worker is
+          restored by {.fn readRDS}, {.fn load}, or a saved workspace.",
+        "i" = "Workers cannot be serialized; create a new one with
+          {.fn worker}."
+      ),
+      call = call
+    )
+  }
+  ptr
+}

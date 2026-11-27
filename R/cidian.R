@@ -78,7 +78,12 @@ import_cidian <- function(worker, path, ..., tag = NULL) {
   if (!is.null(tag)) {
     tag <- enc2utf8(tag)
   }
-  import_cidian_worker(worker$ptr, dictionary$path, dictionary$format, tag)
+  import_cidian_worker(
+    worker_ptr(worker),
+    dictionary$path,
+    dictionary$format,
+    tag
+  )
   invisible(NULL)
 }
 

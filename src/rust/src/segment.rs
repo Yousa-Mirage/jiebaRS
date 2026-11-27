@@ -39,14 +39,12 @@ impl JiebaWorker {
     }
 
     pub fn segment_text<'a>(&'a self, text: &'a str) -> Result<Vec<&'a str>> {
-        self.validate()?;
         let mode = self.get_segment_mode()?;
         let tokens = segment_with_mode(self, mode, text);
         Ok(tokens)
     }
 
     pub fn segment_texts<'a>(&'a self, texts: &'a [&'a str]) -> Result<Vec<Vec<&'a str>>> {
-        self.validate()?;
         let mode = self.get_segment_mode()?;
         let tokens = texts
             .par_iter()

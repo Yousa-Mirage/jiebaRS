@@ -89,10 +89,10 @@ segment <- function(
   code <- symbol_handle(code, jiebar$config$symbol)
 
   if (length(code) == 1L) {
-    return(segment_worker(code[[1]], jiebar$ptr))
+    return(segment_worker(code[[1]], worker_ptr(jiebar)))
   }
 
-  result <- segment_batch_worker(code, jiebar$ptr)
+  result <- segment_batch_worker(code, worker_ptr(jiebar))
 
   switch(
     batch,

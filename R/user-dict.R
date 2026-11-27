@@ -80,7 +80,7 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
   words <- enc2utf8(words)
   tags <- enc2utf8(tags)
 
-  add_user_words(worker$ptr, words, tags, freq)
+  add_user_words(worker_ptr(worker), words, tags, freq)
   invisible(NULL)
 }
 

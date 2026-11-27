@@ -8,8 +8,6 @@ use jieba_rs::{HmmModel, Jieba, KeywordExtractConfig, TextRank, TfIdf};
 
 use crate::file_reader::{DictionaryKind, read_dictionary, read_idf_dictionary, read_utf8_file};
 
-pub const WORKER_ABI_VERSION: i32 = 1;
-
 /// Construction parameters for [`JiebaWorker`].
 pub struct WorkerConfig<'a> {
     pub worker_type: &'a str,
@@ -68,7 +66,6 @@ pub struct JiebaWorker {
     pub stop_words: AHashSet<String>,
     pub keyword_extractor: Option<TfIdf>,
     pub textrank_extractor: Option<TextRank>,
-    version: i32,
 }
 
 impl JiebaWorker {
@@ -181,18 +178,7 @@ impl JiebaWorker {
             stop_words,
             keyword_extractor,
             textrank_extractor,
-            version: WORKER_ABI_VERSION,
         })
-    }
-
-    pub fn validate(&self) -> Result<()> {
-        if self.version != WORKER_ABI_VERSION {
-            return Err(Error::Other(
-                "Worker ABI version mismatch. Please create a new worker.".to_string(),
-            ));
-        }
-
-        Ok(())
     }
 
     pub fn keep_token(&self, token: &str) -> bool {

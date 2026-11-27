@@ -94,9 +94,9 @@ tagging <- function(
   }
 
   result <- if (is_single) {
-    tagging_worker(code[[1]], jiebar$ptr)
+    tagging_worker(code[[1]], worker_ptr(jiebar))
   } else {
-    tagging_batch_worker(code, jiebar$ptr)
+    tagging_batch_worker(code, worker_ptr(jiebar))
   }
 
   if (is_single) {

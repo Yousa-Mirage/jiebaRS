@@ -320,3 +320,31 @@ test_that("worker warns when bylines is specified for compatibility", {
     worker(bylines = TRUE)
   )
 })
+
+test_that("workers restored from serialization fail with a clear error", {
+  rds <- withr::local_tempfile(fileext = ".rds")
+  restore <- function(x) {
+    saveRDS(x, rds)
+    readRDS(rds)
+  }
+
+  seg <- restore(worker())
+  tagger <- restore(worker(type = "tag"))
+  keys <- restore(worker(type = "keywords"))
+  ranker <- restore(worker(type = "textrank"))
+
+  fake_cidian <- withr::local_tempfile(fileext = ".scel")
+  file.create(fake_cidian)
+
+  expect_snapshot(segment("测试", seg), error = TRUE)
+  expect_snapshot(segment(c("测试", "文本"), seg), error = TRUE)
+  expect_snapshot(tagging("测试", tagger), error = TRUE)
+  expect_snapshot(keywords("测试文本", keys), error = TRUE)
+  expect_snapshot(textrank("测试文本", ranker), error = TRUE)
+  expect_snapshot(new_user_word(seg, "测试词"), error = TRUE)
+  expect_snapshot(import_cidian(seg, fake_cidian), error = TRUE)
+  expect_snapshot(print(seg))
+
+  # A freshly created worker is still valid and prints no status line.
+  expect_snapshot(print(worker()))
+})

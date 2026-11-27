@@ -28,14 +28,12 @@ impl JiebaWorker {
     }
 
     pub fn tag_text<'a>(&'a self, text: &'a str) -> Result<Vec<Tag<'a>>> {
-        self.validate()?;
         self.ensure_tag_worker()?;
 
         Ok(tag_with_engine(self, text))
     }
 
     pub fn tag_texts<'a>(&'a self, texts: &'a [&'a str]) -> Result<Vec<Vec<Tag<'a>>>> {
-        self.validate()?;
         self.ensure_tag_worker()?;
 
         Ok(texts
