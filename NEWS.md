@@ -2,6 +2,14 @@
 
 ## 更新记录
 
+### 新增
+
+- `keywords()` 和 `textrank()` 现在支持多个字符串的并行批量提取，每个字符串作为
+  一篇文档；新增 `keywords_batch()` 和 `textrank_batch()`。批量提取比逐个调用快
+  约 7 倍。
+
+### 修复
+
 - 修复了含大写字母的停用词（如 `"Hello"`）在 `segment()` 和 `tagging()` 中不生
   效的问题。现在所有 worker 类型都以不区分大小写的方式匹配停用词。
 - 修复了 `symbol = TRUE` 时 `segment()` 和 `tagging()` 会返回换行符、制表符、
@@ -16,10 +24,22 @@
 - `tagging()` 对单个字符串输入也会校验 `batch` 参数，与 `segment()` 保持一致。
 - 通过 `saveRDS()`/`readRDS()`、`save()`/`load()` 或保存的工作空间恢复的 worker
   现在会给出清晰的错误信息，提示重新创建 worker；`print()` 也会标注其已失效。
+
+### 性能
+
 - `get_idf()` 在文档数量较多时显著提速（2 万篇文档从约 19 秒降至 0.1 秒以内）。
 - `symbol = FALSE` 时的符号预处理改为在 Rust 中并行完成；批量分词提速约 2 倍。
 
 ## Changelog
+
+### New features
+
+- `keywords()` and `textrank()` now accept multiple strings, extracting keywords
+  from each document in parallel, and the new `keywords_batch()` and
+  `textrank_batch()` wrappers are available. Batch extraction is about 7x faster
+  than calling the single-string version in a loop.
+
+### Bug fixes
 
 - Stop words containing uppercase letters (such as `"Hello"`) now take effect in
   `segment()` and `tagging()`. Stop words are now matched case-insensitively by
@@ -42,6 +62,9 @@
 - Workers restored by `saveRDS()`/`readRDS()`, `save()`/`load()`, or a saved
   workspace now fail with a clear error asking you to create a new worker, and
   `print()` marks them as invalid.
+
+### Performance
+
 - `get_idf()` is much faster on many documents (20,000 documents went from
   about 19 seconds to under 0.1 seconds).
 - Symbol preprocessing for `symbol = FALSE` now runs in parallel in Rust

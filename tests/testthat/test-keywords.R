@@ -171,3 +171,90 @@ test_that("keywords never returns whitespace", {
     expect_setequal(names(result), c("北京烤鸭", "好吃"))
   }
 })
+
+test_that("keywords batch output matches per-document extraction", {
+  keys <- worker(type = "keywords", topn = 3)
+  docs <- c(keyword_text, "北京烤鸭真好吃，北京烤鸭", "")
+  singles <- lapply(docs, keywords, jiebar = keys)
+
+  expect_identical(keywords(docs, keys), singles)
+  expect_identical(keywords(docs, keys, batch = "list"), singles)
+  expect_identical(keywords_batch(docs, keys), singles)
+  expect_identical(singles[[3]], stats::setNames(numeric(), character()))
+
+  expect_identical(
+    keywords(docs, keys, format = "data.frame"),
+    lapply(docs, keywords, jiebar = keys, format = "data.frame")
+  )
+  expect_identical(
+    keywords(docs, keys, format = "legacy"),
+    lapply(docs, keywords, jiebar = keys, format = "legacy")
+  )
+})
+
+test_that("keywords flattens batch output", {
+  keys <- worker(type = "keywords", topn = 3)
+  docs <- c(keyword_text, "北京烤鸭真好吃，北京烤鸭", "")
+  singles <- lapply(docs, keywords, jiebar = keys)
+
+  expect_identical(
+    keywords(docs, keys, batch = "flatten"),
+    do.call(c, singles)
+  )
+  expect_identical(
+    keywords(docs, keys, format = "legacy", batch = "flatten"),
+    do.call(c, lapply(docs, keywords, jiebar = keys, format = "legacy"))
+  )
+
+  flat <- keywords(docs, keys, format = "data.frame", batch = "flatten")
+  expect_identical(names(flat), c("doc_id", "term", "weight"))
+  expect_identical(flat$doc_id, rep.int(1:3, lengths(singles)))
+  expect_identical(flat$term, names(do.call(c, singles)))
+  expect_identical(flat$weight, unname(do.call(c, singles)))
+
+  expect_identical(
+    keywords_batch(docs, keys, format = "data.frame", batch = "flatten"),
+    flat
+  )
+  expect_identical(keywords_df(docs, keys), flat)
+})
+
+test_that("keywords keeps single-string results unchanged by batch", {
+  keys <- worker(type = "keywords", topn = 3)
+
+  expect_identical(
+    keywords(keyword_text, keys, batch = "flatten"),
+    keywords(keyword_text, keys)
+  )
+  expect_identical(
+    keywords_df(keyword_text, keys),
+    keywords(keyword_text, keys, format = "data.frame")
+  )
+})
+
+test_that("keywords batch applies the worker's symbol setting", {
+  docs <- c("北京烤鸭，北京烤鸭！", "纽约的天气（真好）")
+
+  for (symbol in c(FALSE, TRUE)) {
+    keys <- worker(type = "keywords", topn = 3, symbol = symbol)
+    expect_identical(
+      keywords(docs, keys),
+      lapply(docs, keywords, jiebar = keys)
+    )
+  }
+})
+
+test_that("keywords batch snapshots invalid inputs", {
+  keys <- worker(type = "keywords", topn = 3)
+
+  expect_snapshot(keywords(c("北京", NA), keys), error = TRUE)
+  expect_snapshot(keywords(character(), keys), error = TRUE)
+  expect_snapshot(
+    keywords(c("北京", "纽约"), keys, batch = "bad"),
+    error = TRUE
+  )
+  expect_snapshot(
+    keywords_batch(c("北京", "纽约"), keys, "legacy"),
+    error = TRUE
+  )
+})

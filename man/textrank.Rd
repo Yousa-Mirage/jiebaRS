@@ -4,26 +4,68 @@
 \alias{textrank}
 \title{Extract TextRank keywords from text}
 \usage{
-textrank(code, jiebar, ..., format = c("vector", "data.frame", "legacy"))
+textrank(
+  code,
+  jiebar,
+  ...,
+  format = c("vector", "data.frame", "legacy"),
+  batch = c("list", "flatten")
+)
 }
 \arguments{
-\item{code}{A character to analyze.}
+\item{code}{A non-empty character vector to analyze. Each string is one
+document.}
 
 \item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "textrank")}.}
 
 \item{...}{Must be empty. This enforces that optional arguments such as
-\code{format} are supplied with explicit names.}
+\code{format} and \code{batch} are supplied with explicit names.}
 
-\item{format}{Output format. \code{"vector"} returns a named numeric vector,
-\code{"data.frame"} returns a data frame with \code{term} and \code{weight} columns, and
-\code{"legacy"} returns a \code{jiebaR}-style character vector with weights in
-\code{names()}. Default is \code{"vector"}.}
+\item{format}{Output format for each document. \code{"vector"} returns a named
+numeric vector, \code{"data.frame"} returns a data frame with \code{term} and
+\code{weight} columns, and \code{"legacy"} returns a \code{jiebaR}-style character vector
+with weights in \code{names()}. Default is \code{"vector"}.}
+
+\item{batch}{Aggregation mode for multi-string input. Must be one of
+\code{"list"} or \code{"flatten"}. Default is \code{"list"}.}
 }
 \value{
 TextRank results in the requested format.
 }
 \description{
-Extract TextRank-ranked keywords from a single in-memory string with a
+Extract TextRank-ranked keywords from one or more in-memory strings with a
 TextRank worker created by \code{\link[=worker]{worker()}}. This is separate from \code{\link[=keywords]{keywords()}},
 which uses TF-IDF weighting.
+}
+\details{
+Each string is treated as one document, and up to \code{topn} keywords (see
+\code{\link[=worker]{worker()}}) are ranked within each document independently. Multiple strings
+are processed in parallel.
+
+\code{format} controls the shape of each single-document result:
+\itemize{
+\item \code{"vector"}: a named numeric vector of weights, named by keyword.
+\item \code{"data.frame"}: a data frame with \code{term} and \code{weight} columns.
+\item \code{"legacy"}: a \code{jiebaR}-style character vector with weights in \code{names()}.
+}
+
+When \code{code} contains multiple strings, \code{batch} controls how the
+per-document results are aggregated:
+\itemize{
+\item \code{"list"}: one single-document result per input string.
+\item \code{"flatten"}: concatenate all results into one. \code{"vector"}/\code{"legacy"}
+produce one named vector, while \code{"data.frame"} produces a combined data
+frame with a leading \code{doc_id} column.
+}
+
+A single input string always returns a single-document result, and \code{batch}
+is ignored after being validated.
+}
+\examples{
+ranker <- worker(type = "textrank", topn = 2)
+text1 <- "\u5317\u4eac\u70e4\u9e2d\u771f\u597d\u5403\uff0c\u5317\u4eac\u70e4\u9e2d"
+text2 <- "\u7ebd\u7ea6\u7684\u5929\u6c14\u771f\u597d\uff0c\u7ebd\u7ea6\u7684\u5929\u6c14"
+textrank(text1, ranker)
+textrank(c(text1, text2), ranker)
+textrank(c(text1, text2), ranker, format = "data.frame", batch = "flatten")
 }

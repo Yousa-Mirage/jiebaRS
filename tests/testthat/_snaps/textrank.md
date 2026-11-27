@@ -39,5 +39,40 @@
       textrank(5, ranker)
     Condition
       Error in `textrank()`:
-      ! `code` must be a single non-NA character string.
+      ! `code` must be a non-empty character vector without missing values.
+
+# textrank batch snapshots invalid inputs
+
+    Code
+      textrank(c("北京", NA), ranker)
+    Condition
+      Error in `textrank()`:
+      ! `code` must be a non-empty character vector without missing values.
+
+---
+
+    Code
+      textrank(character(), ranker)
+    Condition
+      Error in `textrank()`:
+      ! `code` must be a non-empty character vector without missing values.
+
+---
+
+    Code
+      textrank(c("北京", "纽约"), ranker, batch = "bad")
+    Condition
+      Error in `textrank()`:
+      ! `batch` must be one of "list" or "flatten", not "bad".
+
+---
+
+    Code
+      textrank_batch(c("北京", "纽约"), ranker, "legacy")
+    Condition
+      Error in `textrank_batch()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = "legacy"
+      i Did you forget to name an argument?
 

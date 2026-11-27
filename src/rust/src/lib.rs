@@ -9,6 +9,7 @@ mod worker;
 
 use extendr_api::Result;
 use extendr_api::prelude::*;
+use jieba_rs::Keyword;
 use symbol::{prepare_text, prepare_texts};
 use worker::{JiebaWorker, WorkerConfig};
 
@@ -197,9 +198,31 @@ fn tagging_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
 fn keywords_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
     let text = prepare_text(text, worker.keep_symbols);
     let records = worker.extract_keywords(&text)?;
-    Ok(list!(
-        keyword = Strings::from_values(records.iter().map(|record| &record.keyword)),
-        weight = Doubles::from_values(records.iter().map(|record| record.weight))
+    Ok(keyword_list(&records))
+}
+
+/// Extract TF-IDF keywords from multiple strings with an internal native worker.
+///
+/// Internal bridge used by [keywords()] to extract keywords from many UTF-8
+/// strings in parallel.
+///
+/// @param texts Character vector containing the input strings.
+/// @param worker A native `JiebaWorker` handle created by the internal worker
+///   constructor.
+///
+/// @return A list where each element is a named list with `keyword` and
+///   `weight` vectors.
+/// @noRd
+/// @keywords internal
+#[extendr]
+fn keywords_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
+    let texts_vec: Vec<&str> = texts.iter().map(|s| s.as_ref()).collect();
+    let prepared = prepare_texts(&texts_vec, worker.keep_symbols);
+    let prepared: Vec<&str> = prepared.iter().map(AsRef::as_ref).collect();
+
+    let results = worker.extract_keywords_batch(&prepared)?;
+    Ok(List::from_values(
+        results.iter().map(|records| keyword_list(records)),
     ))
 }
 
@@ -219,10 +242,41 @@ fn keywords_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
 fn textrank_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
     let text = prepare_text(text, worker.keep_symbols);
     let records = worker.extract_textrank(&text)?;
-    Ok(list!(
+    Ok(keyword_list(&records))
+}
+
+/// Extract TextRank keywords from multiple strings with an internal native
+/// worker.
+///
+/// Internal bridge used by [textrank()] to extract keywords from many UTF-8
+/// strings in parallel.
+///
+/// @param texts Character vector containing the input strings.
+/// @param worker A native `JiebaWorker` handle created by the internal worker
+///   constructor.
+///
+/// @return A list where each element is a named list with `keyword` and
+///   `weight` vectors.
+/// @noRd
+/// @keywords internal
+#[extendr]
+fn textrank_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
+    let texts_vec: Vec<&str> = texts.iter().map(|s| s.as_ref()).collect();
+    let prepared = prepare_texts(&texts_vec, worker.keep_symbols);
+    let prepared: Vec<&str> = prepared.iter().map(AsRef::as_ref).collect();
+
+    let results = worker.extract_textrank_batch(&prepared)?;
+    Ok(List::from_values(
+        results.iter().map(|records| keyword_list(records)),
+    ))
+}
+
+/// Convert extracted keywords to a named R list with `keyword` and `weight`.
+fn keyword_list(records: &[Keyword]) -> List {
+    list!(
         keyword = Strings::from_values(records.iter().map(|record| &record.keyword)),
         weight = Doubles::from_values(records.iter().map(|record| record.weight))
-    ))
+    )
 }
 
 /// Add user-defined words with an internal native worker.
@@ -302,7 +356,9 @@ extendr_module! {
     fn tagging_worker;
     fn tagging_batch_worker;
     fn keywords_worker;
+    fn keywords_batch_worker;
     fn textrank_worker;
+    fn textrank_batch_worker;
 
     fn add_user_words;
     fn import_cidian_worker;

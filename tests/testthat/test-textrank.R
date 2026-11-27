@@ -103,3 +103,90 @@ test_that("textrank never returns whitespace", {
     expect_setequal(names(result), c("北京烤鸭", "好吃"))
   }
 })
+
+test_that("textrank batch output matches per-document extraction", {
+  ranker <- worker(type = "textrank", topn = 3)
+  docs <- c(textrank_text, "北京烤鸭真好吃，北京烤鸭", "")
+  singles <- lapply(docs, textrank, jiebar = ranker)
+
+  expect_identical(textrank(docs, ranker), singles)
+  expect_identical(textrank(docs, ranker, batch = "list"), singles)
+  expect_identical(textrank_batch(docs, ranker), singles)
+  expect_identical(singles[[3]], stats::setNames(numeric(), character()))
+
+  expect_identical(
+    textrank(docs, ranker, format = "data.frame"),
+    lapply(docs, textrank, jiebar = ranker, format = "data.frame")
+  )
+  expect_identical(
+    textrank(docs, ranker, format = "legacy"),
+    lapply(docs, textrank, jiebar = ranker, format = "legacy")
+  )
+})
+
+test_that("textrank flattens batch output", {
+  ranker <- worker(type = "textrank", topn = 3)
+  docs <- c(textrank_text, "北京烤鸭真好吃，北京烤鸭", "")
+  singles <- lapply(docs, textrank, jiebar = ranker)
+
+  expect_identical(
+    textrank(docs, ranker, batch = "flatten"),
+    do.call(c, singles)
+  )
+  expect_identical(
+    textrank(docs, ranker, format = "legacy", batch = "flatten"),
+    do.call(c, lapply(docs, textrank, jiebar = ranker, format = "legacy"))
+  )
+
+  flat <- textrank(docs, ranker, format = "data.frame", batch = "flatten")
+  expect_identical(names(flat), c("doc_id", "term", "weight"))
+  expect_identical(flat$doc_id, rep.int(1:3, lengths(singles)))
+  expect_identical(flat$term, names(do.call(c, singles)))
+  expect_identical(flat$weight, unname(do.call(c, singles)))
+
+  expect_identical(
+    textrank_batch(docs, ranker, format = "data.frame", batch = "flatten"),
+    flat
+  )
+  expect_identical(textrank_df(docs, ranker), flat)
+})
+
+test_that("textrank keeps single-string results unchanged by batch", {
+  ranker <- worker(type = "textrank", topn = 3)
+
+  expect_identical(
+    textrank(textrank_text, ranker, batch = "flatten"),
+    textrank(textrank_text, ranker)
+  )
+  expect_identical(
+    textrank_df(textrank_text, ranker),
+    textrank(textrank_text, ranker, format = "data.frame")
+  )
+})
+
+test_that("textrank batch applies the worker's symbol setting", {
+  docs <- c("北京烤鸭，北京烤鸭！", "纽约的天气（真好）")
+
+  for (symbol in c(FALSE, TRUE)) {
+    ranker <- worker(type = "textrank", topn = 3, symbol = symbol)
+    expect_identical(
+      textrank(docs, ranker),
+      lapply(docs, textrank, jiebar = ranker)
+    )
+  }
+})
+
+test_that("textrank batch snapshots invalid inputs", {
+  ranker <- worker(type = "textrank", topn = 3)
+
+  expect_snapshot(textrank(c("北京", NA), ranker), error = TRUE)
+  expect_snapshot(textrank(character(), ranker), error = TRUE)
+  expect_snapshot(
+    textrank(c("北京", "纽约"), ranker, batch = "bad"),
+    error = TRUE
+  )
+  expect_snapshot(
+    textrank_batch(c("北京", "纽约"), ranker, "legacy"),
+    error = TRUE
+  )
+})

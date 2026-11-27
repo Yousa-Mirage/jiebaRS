@@ -1,3 +1,4 @@
+# Validate and normalize a list of stop words.
 normalize_stop_words <- function(stop_word = NULL, stop_word_file = NULL) {
   if (is.null(stop_word) && is.null(stop_word_file)) {
     return(character())
@@ -61,4 +62,57 @@ worker_ptr <- function(
     )
   }
   ptr
+}
+
+# Helpers for `keywords` and `textrank` ----------------------------------
+
+# Shape one document's keyword results.
+.format_keywords_one <- function(terms, weights, format) {
+  switch(
+    format,
+    "vector" = stats::setNames(weights, terms),
+    "data.frame" = data.frame(
+      term = terms,
+      weight = weights
+    ),
+    "legacy" = stats::setNames(terms, sprintf("%.17g", weights))
+  )
+}
+
+# Shape the native result of a single or batch keyword extraction.
+# `result` is a `keyword`/`weight` list for single input, or a list of them
+# for batch input.
+.format_keywords <- function(result, format, batch, is_single) {
+  if (is_single) {
+    return(.format_keywords_one(result$keyword, result$weight, format))
+  }
+
+  if (identical(batch, "list")) {
+    return(lapply(result, function(x) {
+      .format_keywords_one(x$keyword, x$weight, format)
+    }))
+  }
+
+  terms_list <- lapply(result, .subset2, "keyword")
+  all_terms <- unlist(terms_list, use.names = FALSE)
+  all_weights <- unlist(lapply(result, .subset2, "weight"), use.names = FALSE)
+
+  if (identical(format, "data.frame")) {
+    return(data.frame(
+      doc_id = rep.int(seq_along(result), lengths(terms_list)),
+      term = all_terms,
+      weight = all_weights
+    ))
+  }
+
+  .format_keywords_one(all_terms, all_weights, format)
+}
+
+.check_keywords_code <- function(code, call = rlang::caller_env()) {
+  if (!rlang::is_character(code) || anyNA(code) || rlang::is_empty(code)) {
+    cli::cli_abort(
+      "{.arg code} must be a non-empty character vector without missing values.",
+      call = call
+    )
+  }
 }

@@ -7,16 +7,22 @@
 keywords_df(x, jiebar, ...)
 }
 \arguments{
-\item{x}{A character to analyze.}
+\item{x}{A non-empty character vector to analyze.}
 
 \item{jiebar}{A \code{jieba_worker} object created with \code{worker(type = "keywords")}.}
 
 \item{...}{Must be empty. This prevents accidental unused arguments.}
 }
 \value{
-A data frame with \code{term} and \code{weight} columns.
+A data frame with \code{term} and \code{weight} columns, plus a leading
+\code{doc_id} column for multi-string input.
 }
 \description{
 Convenience wrapper around \code{\link[=keywords]{keywords()}} that always returns a data frame with
 \code{term} and \code{weight} columns.
+}
+\details{
+For multiple input strings, the results are combined into one data frame
+with an additional leading \code{doc_id} column, as with
+\code{keywords(x, jiebar, format = "data.frame", batch = "flatten")}.
 }

@@ -57,8 +57,10 @@ reference:
     desc: Extract keywords with TF-IDF and TextRank.
     contents:
       - keywords
+      - keywords_batch
       - keywords_df
       - textrank
+      - textrank_batch
       - textrank_df
       - get_idf
   - title: User Dictionaries

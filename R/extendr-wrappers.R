@@ -117,6 +117,21 @@ tagging_batch_worker <- function(texts, worker) .Call(wrap__tagging_batch_worker
 #' @keywords internal
 keywords_worker <- function(text, worker) .Call(wrap__keywords_worker, text, worker)
 
+#' Extract TF-IDF keywords from multiple strings with an internal native worker.
+#'
+#' Internal bridge used by [keywords()] to extract keywords from many UTF-8
+#' strings in parallel.
+#'
+#' @param texts Character vector containing the input strings.
+#' @param worker A native `JiebaWorker` handle created by the internal worker
+#'   constructor.
+#'
+#' @return A list where each element is a named list with `keyword` and
+#'   `weight` vectors.
+#' @noRd
+#' @keywords internal
+keywords_batch_worker <- function(texts, worker) .Call(wrap__keywords_batch_worker, texts, worker)
+
 #' Extract TextRank keywords with an internal native worker.
 #'
 #' Internal bridge used by [textrank()] to extract TextRank keywords from a
@@ -130,6 +145,22 @@ keywords_worker <- function(text, worker) .Call(wrap__keywords_worker, text, wor
 #' @noRd
 #' @keywords internal
 textrank_worker <- function(text, worker) .Call(wrap__textrank_worker, text, worker)
+
+#' Extract TextRank keywords from multiple strings with an internal native
+#' worker.
+#'
+#' Internal bridge used by [textrank()] to extract keywords from many UTF-8
+#' strings in parallel.
+#'
+#' @param texts Character vector containing the input strings.
+#' @param worker A native `JiebaWorker` handle created by the internal worker
+#'   constructor.
+#'
+#' @return A list where each element is a named list with `keyword` and
+#'   `weight` vectors.
+#' @noRd
+#' @keywords internal
+textrank_batch_worker <- function(texts, worker) .Call(wrap__textrank_batch_worker, texts, worker)
 
 #' Add user-defined words with an internal native worker.
 #'

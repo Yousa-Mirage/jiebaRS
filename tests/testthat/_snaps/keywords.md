@@ -63,7 +63,7 @@
       keywords(5, keys_worker)
     Condition
       Error in `keywords()`:
-      ! `code` must be a single non-NA character string.
+      ! `code` must be a non-empty character vector without missing values.
 
 ---
 
@@ -72,4 +72,39 @@
     Condition
       Error in `keywords()`:
       ! `jiebar` must be a `jieba_keywords` object created with `worker(type = "keywords")`.
+
+# keywords batch snapshots invalid inputs
+
+    Code
+      keywords(c("北京", NA), keys)
+    Condition
+      Error in `keywords()`:
+      ! `code` must be a non-empty character vector without missing values.
+
+---
+
+    Code
+      keywords(character(), keys)
+    Condition
+      Error in `keywords()`:
+      ! `code` must be a non-empty character vector without missing values.
+
+---
+
+    Code
+      keywords(c("北京", "纽约"), keys, batch = "bad")
+    Condition
+      Error in `keywords()`:
+      ! `batch` must be one of "list" or "flatten", not "bad".
+
+---
+
+    Code
+      keywords_batch(c("北京", "纽约"), keys, "legacy")
+    Condition
+      Error in `keywords_batch()`:
+      ! `...` must be empty.
+      x Problematic argument:
+      * ..1 = "legacy"
+      i Did you forget to name an argument?
 
