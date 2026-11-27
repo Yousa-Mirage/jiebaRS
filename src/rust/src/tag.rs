@@ -2,13 +2,13 @@ use extendr_api::{Error, Result};
 use jieba_rs::Tag;
 use rayon::prelude::*;
 
-use crate::worker::{JiebaWorker, WorkerFamily};
+use crate::worker::{JiebaWorker, WorkerFamily, is_whitespace_token};
 
 fn tag_with_engine<'a>(worker: &'a JiebaWorker, text: &'a str) -> Vec<Tag<'a>> {
     let use_hmm = worker.use_hmm;
     let mut tags: Vec<Tag<'_>> = worker.engine.tag(text, use_hmm);
     if worker.stop_words.is_empty() {
-        tags.retain(|record| record.word != " ");
+        tags.retain(|record| !is_whitespace_token(record.word));
     } else {
         tags.retain(|record| worker.keep_token(record.word));
     }

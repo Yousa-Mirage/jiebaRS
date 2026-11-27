@@ -1,7 +1,7 @@
 use extendr_api::{Error, Result};
 use rayon::prelude::*;
 
-use crate::worker::{JiebaWorker, SegmentMode, WorkerFamily};
+use crate::worker::{JiebaWorker, SegmentMode, WorkerFamily, is_whitespace_token};
 
 fn segment_with_mode<'a>(worker: &JiebaWorker, mode: SegmentMode, text: &'a str) -> Vec<&'a str> {
     let engine = &worker.engine;
@@ -15,7 +15,7 @@ fn segment_with_mode<'a>(worker: &JiebaWorker, mode: SegmentMode, text: &'a str)
         SegmentMode::Query => engine.cut_for_search(text, use_hmm),
     };
     if worker.stop_words.is_empty() {
-        tokens.retain(|token| token.word != " ");
+        tokens.retain(|token| !is_whitespace_token(token.word));
     } else {
         tokens.retain(|token| worker.keep_token(token.word));
     }

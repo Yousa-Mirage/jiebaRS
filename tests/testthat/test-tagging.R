@@ -20,6 +20,20 @@ test_that("tagging supports vector, data frame and legacy formats", {
   )
 })
 
+test_that("tagging drops whitespace tokens when symbol = TRUE", {
+  tagger <- worker(type = "tag", symbol = TRUE)
+  text <- "我爱\n北京\t天安门　"
+
+  expect_identical(
+    names(tagging(text, tagger)),
+    c("我", "爱", "北京", "天安门")
+  )
+  expect_identical(
+    names(tagging(text, worker(type = "tag", symbol = TRUE, stop_word = "爱"))),
+    c("我", "北京", "天安门")
+  )
+})
+
 test_that("tagging requires optional arguments to be named", {
   tagger <- worker(type = "tag")
   input <- c("这是一个测试", "再来一次")

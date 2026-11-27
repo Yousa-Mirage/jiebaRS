@@ -32,9 +32,9 @@ Default is \code{"mix"}.}
 \item{stop_word_file}{Optional file path containing one stop word per line.}
 
 \item{hmm}{Logical scalar or character scalar. If logical, controls whether
-to enable HMM fallback for unknown terms. If character, must be a path to a
-custom HMM model file compatible with \code{jieba-rs}'s \code{hmm.model} format, and
-HMM fallback is enabled with that model. Default is \code{TRUE}.}
+to enable HMM fallback for unknown terms. If character, must be a path to
+a custom HMM model file compatible with \code{jieba-rs}'s \code{hmm.model} format,
+and HMM fallback is enabled with that model. Default is \code{TRUE}.}
 
 \item{topn}{Integer. The number of terms returned by \code{keywords} and
 \code{textrank} workers. Default is \code{5}.}
@@ -45,8 +45,8 @@ Default is \code{2}.}
 
 \item{idf}{Optional character scalar. A path to a custom IDF dictionary
 file for \code{keywords} workers. Each line should be \verb{word idf_value}. When
-\code{NULL}, the embedded default IDF dictionary is used. Ignored by non-keyword
-workers. Default is \code{NULL}.}
+\code{NULL}, the embedded default IDF dictionary is used. Ignored by
+non-keyword workers. Default is \code{NULL}.}
 
 \item{dict}{Optional character scalar. A path to a custom main dictionary
 file that \emph{replaces} the embedded dictionary. Each line should be
@@ -60,7 +60,9 @@ the supplied order. Supported line formats are \code{word}, \verb{word freq},
 \verb{word tag}, and \verb{word freq tag}. Omitted frequencies are inferred from the
 current dictionary. Default is \code{NULL}.}
 
-\item{symbol}{Logical. Whether to keep symbol-like tokens in the sentence. Default is \code{FALSE}.}
+\item{symbol}{Logical. Whether to keep symbol-like tokens in the sentence.
+Whitespace-only tokens are always dropped by segmentation and tagging
+workers. Default is \code{FALSE}.}
 
 \item{bylines}{\link{Deprecated} compatibility argument retained from \code{jiebaR}.
 \code{jiebaRS} no longer uses this value; control batch aggregation directly
@@ -70,7 +72,8 @@ in specific functions.}
 A \code{jieba_worker} S3 object.
 }
 \description{
-This function can initialize a jiebaRS worker. See Details for more information.
+This function can initialize a jiebaRS worker. See Details for more
+information.
 }
 \details{
 \strong{The \code{qmax} argument is not supported.} Although \code{jiebaR} documented

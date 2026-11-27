@@ -196,6 +196,27 @@ impl JiebaWorker {
     }
 
     pub fn keep_token(&self, token: &str) -> bool {
-        token != " " && !self.stop_words.contains(token)
+        !is_whitespace_token(token) && !self.stop_words.contains(token)
+    }
+}
+
+/// Whether `token` consists only of whitespace, such as `" "`, `"\n"`,
+/// `"\r\n"`, `"\t"`, or the ideographic space `"\u{3000}"`.
+pub fn is_whitespace_token(token: &str) -> bool {
+    token.chars().all(char::is_whitespace)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_whitespace_token;
+
+    #[test]
+    fn detects_whitespace_tokens() {
+        for token in [" ", "\n", "\r\n", "\t", "\u{3000}", "  "] {
+            assert!(is_whitespace_token(token), "{token:?} should be whitespace");
+        }
+        for token in ["a", "中文", "-", " a"] {
+            assert!(!is_whitespace_token(token), "{token:?} should be kept");
+        }
     }
 }

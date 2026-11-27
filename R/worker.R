@@ -1,6 +1,7 @@
 #' Initialize a jiebaRS worker
 #'
-#' This function can initialize a jiebaRS worker. See Details for more information.
+#' This function can initialize a jiebaRS worker. See Details for more
+#' information.
 #'
 #' @details
 #' **The `qmax` argument is not supported.** Although `jiebaR` documented
@@ -50,9 +51,9 @@
 #' @param stop_word Optional character vector of stop words supplied directly.
 #' @param stop_word_file Optional file path containing one stop word per line.
 #' @param hmm Logical scalar or character scalar. If logical, controls whether
-#'   to enable HMM fallback for unknown terms. If character, must be a path to a
-#'   custom HMM model file compatible with `jieba-rs`'s `hmm.model` format, and
-#'   HMM fallback is enabled with that model. Default is `TRUE`.
+#'   to enable HMM fallback for unknown terms. If character, must be a path to
+#'   a custom HMM model file compatible with `jieba-rs`'s `hmm.model` format,
+#'   and HMM fallback is enabled with that model. Default is `TRUE`.
 #' @param topn Integer. The number of terms returned by `keywords` and
 #'   `textrank` workers. Default is `5`.
 #' @param min_keyword_length Positive integer. The minimum number of Unicode
@@ -60,8 +61,8 @@
 #'   Default is `2`.
 #' @param idf Optional character scalar. A path to a custom IDF dictionary
 #'   file for `keywords` workers. Each line should be `word idf_value`. When
-#'   `NULL`, the embedded default IDF dictionary is used. Ignored by non-keyword
-#'   workers. Default is `NULL`.
+#'   `NULL`, the embedded default IDF dictionary is used. Ignored by
+#'   non-keyword workers. Default is `NULL`.
 #' @param dict Optional character scalar. A path to a custom main dictionary
 #'   file that *replaces* the embedded dictionary. Each line should be
 #'   `word [freq] [tag]` (whitespace-separated; `freq` defaults to `1`, `tag`
@@ -72,7 +73,9 @@
 #'   the supplied order. Supported line formats are `word`, `word freq`,
 #'   `word tag`, and `word freq tag`. Omitted frequencies are inferred from the
 #'   current dictionary. Default is `NULL`.
-#' @param symbol Logical. Whether to keep symbol-like tokens in the sentence. Default is `FALSE`.
+#' @param symbol Logical. Whether to keep symbol-like tokens in the sentence.
+#'   Whitespace-only tokens are always dropped by segmentation and tagging
+#'   workers. Default is `FALSE`.
 #' @param bylines [Deprecated] compatibility argument retained from `jiebaR`.
 #'   `jiebaRS` no longer uses this value; control batch aggregation directly
 #'   in specific functions.

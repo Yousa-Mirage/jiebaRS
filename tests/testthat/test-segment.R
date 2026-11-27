@@ -26,6 +26,27 @@ test_that("symbol controls whether symbol-like characters are retained", {
   )
 })
 
+test_that("segment drops whitespace tokens regardless of symbol", {
+  text <- "我爱\n北京\t天安门　好\r\n吗  ?"
+
+  expect_identical(
+    segment(text, worker(symbol = TRUE)),
+    c("我", "爱", "北京", "天安门", "好", "吗", "?")
+  )
+  expect_identical(
+    segment(text, worker(symbol = FALSE)),
+    c("我", "爱", "北京", "天安门", "好", "吗")
+  )
+  expect_identical(
+    segment(c(text, "\n"), worker(symbol = TRUE), batch = "list"),
+    list(c("我", "爱", "北京", "天安门", "好", "吗", "?"), character())
+  )
+  expect_identical(
+    segment(text, worker(type = "query", symbol = TRUE, stop_word = "好")),
+    c("我", "爱", "北京", "天安", "天安门", "吗", "?")
+  )
+})
+
 test_that("segment preserves rare Han characters and optional emoji", {
   texts <- c("㸌㸌", "的𠝹刀", "中文😀测试")
 
