@@ -1,3 +1,7 @@
+# jiebaRS 0.3.2
+
+
+
 # jiebaRS 0.3.1
 
 - 更新至 jieba-rs 0.11
