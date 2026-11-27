@@ -2,6 +2,9 @@
 
 ## 更新记录
 
+- `textrank()` 的权重现在与 Python jieba 一样做归一化：最高的关键词权重为 1，
+  所有权重都在 (0, 1] 之间。此前返回的是乘以 1e10 的原始 TextRank 得分。
+  关键词及其顺序不变。
 ### 新增
 
 - `keywords()` 和 `textrank()` 现在支持多个字符串的并行批量提取，每个字符串作为
@@ -32,6 +35,10 @@
 
 ## Changelog
 
+- `textrank()` weights are now normalized like Python jieba: the top keyword
+  has weight 1 and all weights are in (0, 1]. Previously the raw TextRank
+  scores multiplied by 1e10 were returned. Keywords and their order are
+  unchanged.
 ### New features
 
 - `keywords()` and `textrank()` now accept multiple strings, extracting keywords

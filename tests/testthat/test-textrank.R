@@ -190,3 +190,34 @@ test_that("textrank batch snapshots invalid inputs", {
     error = TRUE
   )
 })
+
+test_that("textrank weights are normalized like Python jieba", {
+  docs <- c(textrank_text, "北京烤鸭真好吃，北京烤鸭", "")
+  all_candidates <- worker(type = "textrank", topn = 1e6)
+
+  for (doc in docs[1:2]) {
+    weights <- textrank(doc, all_candidates)
+    # The top keyword gets exactly 1, and every weight is in (0, 1].
+    expect_identical(weights[[1]], 1)
+    expect_true(all(weights > 0 & weights <= 1))
+    expect_false(is.unsorted(rev(weights)))
+
+    # Normalization uses all candidates, so `topn` only truncates.
+    expect_identical(
+      textrank(doc, worker(type = "textrank", topn = 3)),
+      utils::head(weights, 3)
+    )
+  }
+
+  expect_identical(
+    textrank(docs, worker(type = "textrank", topn = 3)),
+    lapply(docs, function(doc) utils::head(textrank(doc, all_candidates), 3))
+  )
+})
+
+test_that("textrank with topn = 0 returns no keywords", {
+  expect_identical(
+    textrank(textrank_text, worker(type = "textrank", topn = 0)),
+    stats::setNames(numeric(), character())
+  )
+})

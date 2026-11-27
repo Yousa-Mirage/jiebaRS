@@ -42,6 +42,11 @@ Each string is treated as one document, and up to \code{topn} keywords (see
 \code{\link[=worker]{worker()}}) are ranked within each document independently. Multiple strings
 are processed in parallel.
 
+Weights are normalized as in Python \code{jieba}: with \code{min} and \code{max} the
+lowest and highest raw TextRank scores among all candidate words in a
+document, each weight is \code{(score - min / 10) / (max - min / 10)}. The top
+keyword therefore has weight \code{1}, and all weights are in \verb{(0, 1]}.
+
 \code{format} controls the shape of each single-document result:
 \itemize{
 \item \code{"vector"}: a named numeric vector of weights, named by keyword.

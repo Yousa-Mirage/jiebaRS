@@ -9,6 +9,11 @@
 #' [worker()]) are ranked within each document independently. Multiple strings
 #' are processed in parallel.
 #'
+#' Weights are normalized as in Python `jieba`: with `min` and `max` the
+#' lowest and highest raw TextRank scores among all candidate words in a
+#' document, each weight is `(score - min / 10) / (max - min / 10)`. The top
+#' keyword therefore has weight `1`, and all weights are in `(0, 1]`.
+#'
 #' `format` controls the shape of each single-document result:
 #' - `"vector"`: a named numeric vector of weights, named by keyword.
 #' - `"data.frame"`: a data frame with `term` and `weight` columns.

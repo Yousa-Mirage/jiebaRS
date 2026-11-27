@@ -191,14 +191,14 @@ but not in the old jiebaR.
 ranker <- worker(type = "textrank", topn = 3)
 
 textrank(text, ranker)
-#>        天气        纽约        不好 
-#> 19308397026 19181002755 13770391787
+#>      天气      纽约      不好 
+#> 1.0000000 0.9932553 0.7067973
 
 textrank_df(text, ranker)
-#>   term      weight
-#> 1 天气 19308397026
-#> 2 纽约 19181002755
-#> 3 不好 13770391787
+#>   term    weight
+#> 1 天气 1.0000000
+#> 2 纽约 0.9932553
+#> 3 不好 0.7067973
 ```
 
 Batch extraction also accepts multiple strings: each string is treated
@@ -234,13 +234,13 @@ keywords_batch(docs, keys, format = "data.frame", batch = "flatten")
 
 # textrank_batch() works the same way; keywords_df() / textrank_df() also add doc_id for multiple documents
 textrank_df(docs, ranker)
-#>   doc_id term      weight
-#> 1      1 经理 12991061049
-#> 2      1 真好 12585176161
-#> 3      1 京华 12414075869
-#> 4      2 不好 15959971010
-#> 5      2 天气 15542856590
-#> 6      2 纽约 13669993582
+#>   doc_id term    weight
+#> 1      1 经理 1.0000000
+#> 2      1 真好 0.9672115
+#> 3      1 京华 0.9533896
+#> 4      2 不好 1.0000000
+#> 5      2 天气 0.9730441
+#> 6      2 纽约 0.8520106
 ```
 
 ### Custom Dictionaries
