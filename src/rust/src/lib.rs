@@ -10,7 +10,7 @@ mod worker;
 
 use extendr_api::Result;
 use extendr_api::prelude::*;
-use jieba_rs::Keyword;
+use keywords::KeywordFormat;
 use symbol::{prepare_text, prepare_texts};
 use worker::{JiebaWorker, WorkerConfig};
 
@@ -191,15 +191,17 @@ fn tagging_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
 /// @param text Character scalar containing the input text.
 /// @param worker A native `JiebaWorker` handle created by the internal worker
 ///   constructor.
+/// @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+///   validated by the R caller.
 ///
-/// @return A named list with `keyword` and `weight` vectors.
+/// @return The document's keywords in `format`.
 /// @noRd
 /// @keywords internal
 #[extendr]
-fn keywords_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
+fn keywords_worker(text: &str, worker: &JiebaWorker, format: &str) -> Result<Robj> {
     let text = prepare_text(text, worker.keep_symbols);
     let records = worker.extract_keywords(&text)?;
-    Ok(keyword_list(&records))
+    keywords::keywords_to_r(&records, KeywordFormat::from_r(format)?)
 }
 
 /// Extract TF-IDF keywords from multiple strings with an internal native worker.
@@ -210,21 +212,28 @@ fn keywords_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
 /// @param texts Character vector containing the input strings.
 /// @param worker A native `JiebaWorker` handle created by the internal worker
 ///   constructor.
+/// @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+///   validated by the R caller.
+/// @param flatten Logical scalar. `TRUE` combines all documents into one
+///   result; `FALSE` returns a list with one result per document.
 ///
-/// @return A list where each element is a named list with `keyword` and
-///   `weight` vectors.
+/// @return A list with one result per document in `format`, or one
+///   combined result when `flatten` is `TRUE` (a data frame gains a
+///   leading `doc_id` column).
 /// @noRd
 /// @keywords internal
 #[extendr]
-fn keywords_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
+fn keywords_batch_worker(
+    texts: Strings,
+    worker: &JiebaWorker,
+    format: &str,
+    flatten: bool,
+) -> Result<Robj> {
     let texts_vec: Vec<&str> = texts.iter().map(|s| s.as_ref()).collect();
     let prepared = prepare_texts(&texts_vec, worker.keep_symbols);
     let prepared: Vec<&str> = prepared.iter().map(AsRef::as_ref).collect();
-
     let results = worker.extract_keywords_batch(&prepared)?;
-    Ok(List::from_values(
-        results.iter().map(|records| keyword_list(records)),
-    ))
+    keywords::keyword_batch_to_r(&results, KeywordFormat::from_r(format)?, flatten)
 }
 
 /// Extract TextRank keywords with an internal native worker.
@@ -235,15 +244,17 @@ fn keywords_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
 /// @param text Character scalar containing the input text.
 /// @param worker A native `JiebaWorker` handle created by the internal worker
 ///   constructor.
+/// @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+///   validated by the R caller.
 ///
-/// @return A named list with `keyword` and `weight` vectors.
+/// @return The document's keywords in `format`.
 /// @noRd
 /// @keywords internal
 #[extendr]
-fn textrank_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
+fn textrank_worker(text: &str, worker: &JiebaWorker, format: &str) -> Result<Robj> {
     let text = prepare_text(text, worker.keep_symbols);
     let records = worker.extract_textrank(&text)?;
-    Ok(keyword_list(&records))
+    keywords::keywords_to_r(&records, KeywordFormat::from_r(format)?)
 }
 
 /// Extract TextRank keywords from multiple strings with an internal native
@@ -255,29 +266,28 @@ fn textrank_worker(text: &str, worker: &JiebaWorker) -> Result<List> {
 /// @param texts Character vector containing the input strings.
 /// @param worker A native `JiebaWorker` handle created by the internal worker
 ///   constructor.
+/// @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+///   validated by the R caller.
+/// @param flatten Logical scalar. `TRUE` combines all documents into one
+///   result; `FALSE` returns a list with one result per document.
 ///
-/// @return A list where each element is a named list with `keyword` and
-///   `weight` vectors.
+/// @return A list with one result per document in `format`, or one
+///   combined result when `flatten` is `TRUE` (a data frame gains a
+///   leading `doc_id` column).
 /// @noRd
 /// @keywords internal
 #[extendr]
-fn textrank_batch_worker(texts: Strings, worker: &JiebaWorker) -> Result<List> {
+fn textrank_batch_worker(
+    texts: Strings,
+    worker: &JiebaWorker,
+    format: &str,
+    flatten: bool,
+) -> Result<Robj> {
     let texts_vec: Vec<&str> = texts.iter().map(|s| s.as_ref()).collect();
     let prepared = prepare_texts(&texts_vec, worker.keep_symbols);
     let prepared: Vec<&str> = prepared.iter().map(AsRef::as_ref).collect();
-
     let results = worker.extract_textrank_batch(&prepared)?;
-    Ok(List::from_values(
-        results.iter().map(|records| keyword_list(records)),
-    ))
-}
-
-/// Convert extracted keywords to a named R list with `keyword` and `weight`.
-fn keyword_list(records: &[Keyword]) -> List {
-    list!(
-        keyword = Strings::from_values(records.iter().map(|record| &record.keyword)),
-        weight = Doubles::from_values(records.iter().map(|record| record.weight))
-    )
+    keywords::keyword_batch_to_r(&results, KeywordFormat::from_r(format)?, flatten)
 }
 
 /// Add user-defined words with an internal native worker.

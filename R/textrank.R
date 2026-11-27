@@ -96,14 +96,16 @@ textrank <- function(
   .check_keywords_code(x)
   x <- enc2utf8(x)
 
-  is_single <- length(x) == 1L
-  result <- if (is_single) {
-    textrank_worker(x[[1]], worker_ptr(worker))
-  } else {
-    textrank_batch_worker(x, worker_ptr(worker))
+  # The result is shaped in Rust according to `format` and `batch`.
+  if (length(x) == 1L) {
+    return(textrank_worker(x[[1]], worker_ptr(worker), format))
   }
-
-  .format_keywords(result, format, batch, is_single)
+  textrank_batch_worker(
+    x,
+    worker_ptr(worker),
+    format,
+    identical(batch, "flatten")
+  )
 }
 
 #' Extract TextRank keywords from a batch of strings

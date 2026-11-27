@@ -1,5 +1,4 @@
-# TF-IDF keyword extraction: keywords(), keywords_batch(), and keywords_df(),
-# plus the input check and result formatting shared with textrank().
+# TF-IDF keyword extraction: keywords(), keywords_batch(), and keywords_df().
 
 #' Extract keywords from text
 #'
@@ -93,14 +92,16 @@ keywords <- function(
   .check_keywords_code(x)
   x <- enc2utf8(x)
 
-  is_single <- length(x) == 1L
-  result <- if (is_single) {
-    keywords_worker(x[[1]], worker_ptr(worker))
-  } else {
-    keywords_batch_worker(x, worker_ptr(worker))
+  # The result is shaped in Rust according to `format` and `batch`.
+  if (length(x) == 1L) {
+    return(keywords_worker(x[[1]], worker_ptr(worker), format))
   }
-
-  .format_keywords(result, format, batch, is_single)
+  keywords_batch_worker(
+    x,
+    worker_ptr(worker),
+    format,
+    identical(batch, "flatten")
+  )
 }
 
 #' Extract keywords from a batch of strings
