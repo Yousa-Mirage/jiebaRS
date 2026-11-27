@@ -41,7 +41,7 @@ regenerated; commit those generated outputs rather than hand-editing them.
 
 Use two-space indentation in R, the base `|>` pipe, and `snake_case` names.
 Use standard Rust formatting with `cargo fmt` and keep the Rust side
-compatible with rustc >= 1.85. Keep public R functions
+compatible with rustc >= 1.88. Keep public R functions
 documented with Roxygen and keep internal generated wrappers out of the user
 reference where appropriate.
 
