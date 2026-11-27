@@ -35,10 +35,11 @@ impl JiebaWorker {
             }
         };
 
+        let engine = self.engine_mut();
         for (i, word) in words.iter().enumerate() {
             let tag = tag_values[i % tag_values.len()];
             let freq = freq_values[i % freq_values.len()];
-            self.engine.add_word(word, freq, tag);
+            engine.add_word(word, freq, tag);
         }
     }
 }

@@ -25,8 +25,10 @@ fn parse_dictionary(path: &str, format: &str) -> Result<parser::Dictionary> {
 
 impl JiebaWorker {
     pub fn import_cidian(&mut self, path: &str, format: &str, tag: Option<&str>) -> Result<()> {
-        for entry in parse_dictionary(path, format)?.entries {
-            self.engine.add_word(&entry.word, None, tag);
+        let entries = parse_dictionary(path, format)?.entries;
+        let engine = self.engine_mut();
+        for entry in entries {
+            engine.add_word(&entry.word, None, tag);
         }
 
         Ok(())
