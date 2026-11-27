@@ -101,4 +101,20 @@ test_that("new_user_word snapshots invalid inputs", {
     new_user_word(engine1, "量子机器狗", freq = "100"),
     error = TRUE
   )
+  expect_snapshot(
+    new_user_word(engine1, "量子机器狗", freq = 1e10),
+    error = TRUE
+  )
+  expect_snapshot(
+    new_user_word(engine1, c("量子机器狗", "超导量子比特"), freq = c(NA, Inf)),
+    error = TRUE
+  )
+})
+
+test_that("new_user_word accepts the largest integer frequency", {
+  engine <- worker()
+  expect_no_warning(
+    new_user_word(engine, "量子机器狗", freq = .Machine$integer.max)
+  )
+  expect_identical(segment("量子机器狗", engine), "量子机器狗")
 })

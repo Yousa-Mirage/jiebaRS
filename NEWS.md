@@ -4,11 +4,17 @@
 
 - 修复了 `symbol = TRUE` 时 `segment()` 和 `tagging()` 会返回换行符、制表符、
   全角空格等空白 token 的问题。
+- `worker()` 的 `topn`、`min_keyword_length` 以及 `new_user_word()` 的 `freq`
+  现在会拒绝超出 R 整数范围的值、`Inf` 和 `NA_real_`，而非被静默转换为 `NA`。
 
 ## Changelog
 
 - `segment()` and `tagging()` no longer return whitespace tokens such as line
   breaks, tabs, and ideographic spaces when the worker uses `symbol = TRUE`.
+- `worker()` now rejects `topn` and `min_keyword_length` values that are
+  `NA_real_`, infinite, or exceed the R integer range, and `new_user_word()`
+  rejects `freq` values above the integer range, instead of silently coercing
+  them to `NA`.
 
 # jiebaRS 0.3.1
 

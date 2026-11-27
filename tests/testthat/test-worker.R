@@ -215,6 +215,20 @@ test_that("worker validates minimum keyword length", {
   expect_snapshot(worker(min_keyword_length = 0), error = TRUE)
   expect_snapshot(worker(min_keyword_length = 1.5), error = TRUE)
   expect_snapshot(worker(min_keyword_length = NA), error = TRUE)
+  expect_snapshot(worker(min_keyword_length = NA_real_), error = TRUE)
+  expect_snapshot(worker(min_keyword_length = Inf), error = TRUE)
+  expect_snapshot(worker(min_keyword_length = 2^31), error = TRUE)
+})
+
+test_that("worker validates topn", {
+  expect_snapshot(worker(topn = -1), error = TRUE)
+  expect_snapshot(worker(topn = 1.5), error = TRUE)
+  expect_snapshot(worker(topn = NA_real_), error = TRUE)
+  expect_snapshot(worker(topn = Inf), error = TRUE)
+  expect_snapshot(worker(type = "keywords", topn = 1e10), error = TRUE)
+
+  expect_no_warning(engine <- worker(type = "keywords", topn = .Machine$integer.max))
+  expect_identical(engine$config$topn, .Machine$integer.max)
 })
 
 test_that("worker accepts a custom HMM model path", {

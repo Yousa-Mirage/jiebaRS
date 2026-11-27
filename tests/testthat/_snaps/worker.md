@@ -94,6 +94,70 @@
       Error in `worker()`:
       ! `min_keyword_length` must be a positive integer.
 
+---
+
+    Code
+      worker(min_keyword_length = NA_real_)
+    Condition
+      Error in `worker()`:
+      ! `min_keyword_length` must be a positive integer.
+
+---
+
+    Code
+      worker(min_keyword_length = Inf)
+    Condition
+      Error in `worker()`:
+      ! `min_keyword_length` must be a positive integer.
+
+---
+
+    Code
+      worker(min_keyword_length = 2^31)
+    Condition
+      Error in `worker()`:
+      ! `min_keyword_length` must not exceed 2147483647.
+
+# worker validates topn
+
+    Code
+      worker(topn = -1)
+    Condition
+      Error in `worker()`:
+      ! `topn` must be a non-negative integer.
+
+---
+
+    Code
+      worker(topn = 1.5)
+    Condition
+      Error in `worker()`:
+      ! `topn` must be a non-negative integer.
+
+---
+
+    Code
+      worker(topn = NA_real_)
+    Condition
+      Error in `worker()`:
+      ! `topn` must be a non-negative integer.
+
+---
+
+    Code
+      worker(topn = Inf)
+    Condition
+      Error in `worker()`:
+      ! `topn` must be a non-negative integer.
+
+---
+
+    Code
+      worker(type = "keywords", topn = 1e+10)
+    Condition
+      Error in `worker()`:
+      ! `topn` must not exceed 2147483647.
+
 # worker validates custom HMM model paths
 
     Code

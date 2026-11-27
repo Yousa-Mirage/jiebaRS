@@ -98,6 +98,7 @@ worker <- function(
 ) {
   rlang::check_dots_empty()
 
+  # Validate `type` argument
   type <- rlang::arg_match(type)
   stop_words <- normalize_stop_words(stop_word, stop_word_file)
   hmm_model <- ""
@@ -126,6 +127,7 @@ worker <- function(
     )
   }
 
+  # Validate `HMM` argument
   if (rlang::is_string(hmm)) {
     if (!file.exists(hmm)) {
       cli::cli_abort("`hmm` must point to an existing custom HMM model file.")
@@ -136,19 +138,28 @@ worker <- function(
     cli::cli_abort("`hmm` must be `TRUE`, `FALSE`, or a custom HMM model file path.")
   }
 
-  if (!rlang::is_integerish(topn, n = 1) || topn < 0) {
+  # Validate `topn` argument
+  if (!rlang::is_integerish(topn, n = 1, finite = TRUE) || topn < 0) {
     cli::cli_abort("`topn` must be a non-negative integer.")
+  }
+  if (topn > .Machine$integer.max) {
+    cli::cli_abort("`topn` must not exceed {(.Machine$integer.max)}.")
   }
   topn <- as.integer(topn)
 
+  # Validate `min_keyword_length` argument
   if (
-    !rlang::is_integerish(min_keyword_length, n = 1) ||
+    !rlang::is_integerish(min_keyword_length, n = 1, finite = TRUE) ||
       min_keyword_length < 1
   ) {
     cli::cli_abort("`min_keyword_length` must be a positive integer.")
   }
+  if (min_keyword_length > .Machine$integer.max) {
+    cli::cli_abort("`min_keyword_length` must not exceed {(.Machine$integer.max)}.")
+  }
   min_keyword_length <- as.integer(min_keyword_length)
 
+  # Validate `idf` argument
   idf_path <- ""
   if (!is.null(idf)) {
     if (!rlang::is_string(idf)) {
@@ -160,6 +171,7 @@ worker <- function(
     idf_path <- enc2utf8(idf)
   }
 
+  # Validate `dict` argument
   dict_path <- ""
   if (!is.null(dict)) {
     if (!rlang::is_string(dict)) {
@@ -171,6 +183,7 @@ worker <- function(
     dict_path <- enc2utf8(dict)
   }
 
+  # Validate `user` argument
   user_paths <- character()
   if (!is.null(user)) {
     if (!rlang::is_character(user) || rlang::is_empty(user) || anyNA(user)) {
@@ -184,10 +197,12 @@ worker <- function(
     user_paths <- enc2utf8(user)
   }
 
+  # Validate `symbol` argument
   if (!rlang::is_bool(symbol)) {
     cli::cli_abort("`symbol` must be `TRUE` or `FALSE`.")
   }
 
+  # Validate `bylines` argument
   if (!missing(bylines)) {
     cli::cli_warn(
       paste(

@@ -86,3 +86,19 @@
       Error in `new_user_word()`:
       ! `freq` must be `NULL` or a positive integer vector.
 
+---
+
+    Code
+      new_user_word(engine1, "量子机器狗", freq = 1e+10)
+    Condition
+      Error in `new_user_word()`:
+      ! `freq` values must not exceed 2147483647.
+
+---
+
+    Code
+      new_user_word(engine1, c("量子机器狗", "超导量子比特"), freq = c(NA, Inf))
+    Condition
+      Error in `new_user_word()`:
+      ! `freq` values must not exceed 2147483647.
+

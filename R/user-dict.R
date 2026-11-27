@@ -7,7 +7,8 @@
 #' @param ... Must be empty. This enforces that optional arguments such as
 #'   `tags` and `freq` are supplied with explicit names.
 #' @param tags A single tag or a character vector of tags. Defaults to `"n"`
-#'   for each supplied word. `NA` values are allowed and will be interpreted as missing tags.
+#'   for each supplied word. `NA` values are allowed and will be interpreted as
+#'   missing tags.
 #' @param freq Optional positive integer frequency or integer vector of
 #'   frequencies. Defaults to `NULL`. `NA` values are allowed and will be
 #'   interpreted as frequencies to infer from the current dictionary.
@@ -36,6 +37,8 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
   if (!inherits(worker, "jieba_worker")) {
     cli::cli_abort("`worker` must be a `jieba_worker` object.")
   }
+
+  # Validate `words` argument
   if (
     !rlang::is_character(words) ||
       rlang::is_empty(words) ||
@@ -49,6 +52,7 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
 
   n_words <- length(words)
 
+  # Validate `tags` argument
   if (!rlang::is_character(tags)) {
     cli::cli_abort("`tags` must be a character vector.")
   }
@@ -57,9 +61,13 @@ new_user_word <- function(worker, words, ..., tags = "n", freq = NULL) {
     cli::cli_abort("`tags` must have length 1 or the same length as `words`.")
   }
 
+  # Validate `freq` argument
   if (!is.null(freq)) {
     if (!rlang::is_integerish(freq) || any(freq <= 0L, na.rm = TRUE)) {
       cli::cli_abort("`freq` must be `NULL` or a positive integer vector.")
+    }
+    if (any(freq > .Machine$integer.max, na.rm = TRUE)) {
+      cli::cli_abort("`freq` values must not exceed {(.Machine$integer.max)}.")
     }
     n_freq <- length(freq)
     if (n_freq != 1L && n_freq != n_words) {
