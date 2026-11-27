@@ -99,6 +99,35 @@ test_that("get_idf output file works with worker(idf = ...)", {
   expect_false(identical(custom_result, default_result))
 })
 
+test_that("get_idf refuses to write words containing whitespace", {
+  out_file <- withr::local_tempfile()
+  docs <- list(
+    c("abc", " ", "a b"),
+    c("abc", "x　y", "def")
+  )
+
+  expect_snapshot(
+    get_idf(docs, path = out_file),
+    error = TRUE,
+    transform = function(x) gsub(out_file, "<out-file>", x, fixed = TRUE)
+  )
+  expect_false(file.exists(out_file))
+
+  # Returning a data frame is still allowed.
+  expect_setequal(
+    get_idf(docs)$name,
+    c("abc", " ", "a b", "x　y", "def")
+  )
+
+  # Removing the offending words first makes the file writable and loadable.
+  get_idf(filter_segment(docs, c(" ", "a b", "x　y")), path = out_file)
+  expect_identical(
+    readLines(out_file, encoding = "UTF-8"),
+    c("abc 0", "def 0.693147180559945")
+  )
+  expect_no_error(worker(type = "keywords", idf = out_file))
+})
+
 test_that("get_idf handles empty document elements", {
   result <- get_idf(list(c("a", "b"), character(), c("a")))
 

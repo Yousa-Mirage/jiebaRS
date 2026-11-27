@@ -98,6 +98,21 @@ get_idf <- function(
     cli::cli_abort("`path` must not be an empty string.")
   }
 
+  # IDF files are whitespace-separated `word idf_value` lines, so a word that
+  # contains whitespace cannot be represented and would make the file
+  # unreadable by `worker(idf = ...)`.
+  has_space <- grepl("(*UCP)\\s", result$name, perl = TRUE)
+  if (any(has_space)) {
+    bad_words <- result$name[has_space]
+    cli::cli_abort(
+      c(
+        "Cannot write words containing whitespace to an IDF file.",
+        "x" = "Found {length(bad_words)} such word{?s}: {.val {bad_words}}.",
+        "i" = "Remove them from {.arg x} first, for example with {.fn filter_segment}."
+      )
+    )
+  }
+
   write.table(
     result,
     file = path,

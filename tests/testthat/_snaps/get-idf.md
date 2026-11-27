@@ -1,3 +1,13 @@
+# get_idf refuses to write words containing whitespace
+
+    Code
+      get_idf(docs, path = out_file)
+    Condition
+      Error in `get_idf()`:
+      ! Cannot write words containing whitespace to an IDF file.
+      x Found 3 such words: " ", "a b", and "x　y".
+      i Remove them from `x` first, for example with `filter_segment()`.
+
 # get_idf snapshots invalid inputs
 
     Code

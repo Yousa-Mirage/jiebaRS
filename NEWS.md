@@ -7,6 +7,8 @@
 - `worker()` 的 `topn`、`min_keyword_length` 以及 `new_user_word()` 的 `freq`
   现在会拒绝超出 R 整数范围的值、`Inf` 和 `NA_real_`，而非被静默转换为 `NA`。
 - `count_ngrams()` 现在会跳过包含 `NA` token 的 n-gram，不再生成 `"a NA"`。
+- `get_idf(path = ...)` 遇到含空白字符的词时会报错，避免写出无法被
+  `worker(idf = ...)` 读取的 IDF 文件。
 
 ## Changelog
 
@@ -18,6 +20,8 @@
   them to `NA`.
 - `count_ngrams()` now skips n-grams that contain `NA` tokens instead of
   producing terms such as `"a NA"`.
+- `get_idf(path = ...)` now errors on words containing whitespace instead of
+  writing an IDF file that `worker(idf = ...)` cannot read.
 
 # jiebaRS 0.3.1
 
