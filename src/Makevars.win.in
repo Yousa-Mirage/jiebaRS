@@ -10,7 +10,7 @@ TARGET_DIR = ./rust/target
 LIBGCC_MOCK = $(TARGET_DIR)/libgcc_mock
 LIBDIR = $(TARGET_DIR)/$(TARGET)/@LIBDIR@
 STATLIB = $(LIBDIR)/libjieba_rs.a
-PKG_LIBS = -L$(LIBDIR) -ljieba_rs -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
+PKG_LIBS = -L$(LIBDIR) -ljieba_rs -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
 
 all: $(SHLIB) rust_clean
 
