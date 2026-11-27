@@ -1,0 +1,30 @@
+# GitHub Linguist: keep the language bar to the package source (R/ and src/rust/src/).
+
+# Generated files: excluded from language stats and collapsed in diffs.
+R/extendr-wrappers.R linguist-generated
+NAMESPACE linguist-generated
+man/** linguist-generated
+README.md linguist-generated
+README_en.md linguist-generated
+tests/testthat/_snaps/** linguist-generated
+src/rust/Cargo.lock linguist-generated
+src/rust/document.rs linguist-generated
+
+# rextendr build scaffolding: generated from templates, not package logic.
+src/entrypoint.c linguist-generated
+src/jiebaRS-win.def linguist-generated
+src/Makevars*.in linguist-generated
+configure linguist-generated
+configure.win linguist-generated
+cleanup linguist-generated
+cleanup.win linguist-generated
+
+# Documentation, examples, and website assets.
+examples/** linguist-documentation
+pkgdown/** linguist-documentation
+
+# Tests and development tooling: real code, but not part of the package.
+tests/** -linguist-detectable
+tools/** -linguist-detectable
+data-raw/** -linguist-detectable
+justfile -linguist-detectable
