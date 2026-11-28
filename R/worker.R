@@ -82,7 +82,9 @@
 #'   Whitespace-only tokens are always dropped by segmentation and tagging
 #'   workers. Default is `FALSE`.
 #'
-#' @return A `jieba_worker` S3 object.
+#' @return A `jieba_worker` S3 object. Its settings are fixed when it is
+#'   created. Assigning into it, as in `w$config$topn <- 5`, will throw an
+#'   error. Create a new worker to change settings.
 #' @export
 worker <- function(
   ...,

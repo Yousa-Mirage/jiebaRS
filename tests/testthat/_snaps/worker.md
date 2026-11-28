@@ -277,3 +277,13 @@
         hmm: TRUE
         symbol: FALSE
 
+# workers cannot be modified by assignment
+
+    Code
+      w$config$topn <- 3
+    Condition
+      Error:
+      ! A <jieba_worker> object cannot be modified.
+      i Its settings are fixed when it is created. Create a new worker with `worker()` instead.
+      i To add words to its dictionary, use `new_user_word()`.
+

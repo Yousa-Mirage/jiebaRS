@@ -1,5 +1,13 @@
 # jiebaRS (development version)
 
+## 更新记录
+
+- 通过 `$<-` 或 `[[<-` 修改 worker 对象现在会报错。
+
+## Changelog
+
+- Assigning into a worker with `$<-` or `[[<-` will throw an error now. 
+
 # jiebaRS 0.4.0
 
 ## 更新记录

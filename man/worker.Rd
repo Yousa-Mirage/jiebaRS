@@ -64,7 +64,9 @@ Whitespace-only tokens are always dropped by segmentation and tagging
 workers. Default is \code{FALSE}.}
 }
 \value{
-A \code{jieba_worker} S3 object.
+A \code{jieba_worker} S3 object. Its settings are fixed when it is
+created. Assigning into it, as in \code{w$config$topn <- 5}, will throw an
+error. Create a new worker to change settings.
 }
 \description{
 This function can initialize a jiebaRS worker. See Details for more
