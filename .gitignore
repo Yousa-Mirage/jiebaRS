@@ -43,6 +43,7 @@ jieba-rs.xml
 src/rust/vendor
 
 # cran info
+cran-comments.md
 CRAN-SUBMISSION
 
 # Temporary files
