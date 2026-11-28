@@ -4,13 +4,13 @@
 
 ### 修复
 
-- 通过 `$<-` 或 `[[<-` 修改 worker 对象现在会报错。
+- 通过 `$<-`、`[<-` 或 `[[<-` 修改 worker 对象现在会报错。
 
 ## Changelog
 
 ### Bug fixes
 
-- Assigning into a worker with `$<-` or `[[<-` will throw an error now. 
+- Assigning into a worker with `$<-`, `[<-`, or `[[<-` will throw an error. 
 
 # jiebaRS 0.4.0
 
