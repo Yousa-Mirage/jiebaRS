@@ -29,6 +29,10 @@ tagging, and keyword extraction (TF-IDF, TextRank), powered by a Rust backend
   errors.
 - `just pkg-check` runs the package check; `just site` rebuilds READMEs and the
   pkgdown site.
+- `just vendor` regenerates `src/rust/vendor.tar.xz` for offline builds after
+  `Cargo.lock` changes. Use it rather than calling `rextendr::vendor_crates()`
+  directly: on macOS, tar would otherwise add `._*` metadata files that break
+  Windows builds.
 
 Run focused R tests with, for example,
 `Rscript -e "devtools::test(filter = 'cidian')"`.

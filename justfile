@@ -29,6 +29,11 @@ test:
     TESTTHAT_CPUS=4 Rscript -e "devtools::test(reporter = 'summary')"
     cargo test --quiet --manifest-path src/rust/Cargo.toml
 
+vendor:
+    COPYFILE_DISABLE=1 Rscript -e "rextendr::vendor_crates()"
+    @Rscript -e 'files <- utils::untar("src/rust/vendor.tar.xz", list = TRUE, tar = "internal"); bad <- grep("(^|/)[.]_", files, value = TRUE); if (length(bad)) stop(length(bad), " AppleDouble files in src/rust/vendor.tar.xz", call. = FALSE)'
+    @echo "✅ Crates vendored!"
+
 pkg-build:
     Rscript -e "devtools::build(path = '.')"
     @echo "✅ Package built successfully!"
