@@ -1,0 +1,3 @@
+"corpus","characters","tokens_jiebaRS","tokens_jiebaR","token_difference","whitespace_tokens_jiebaR","vocabulary_jiebaRS","vocabulary_jiebaR","vocabulary_shared","vocabulary_jaccard","boundary_tokens_jiebaRS","boundary_tokens_jiebaR","identical_tokens","boundary_precision","boundary_recall","boundary_f1"
+"weicheng",246625,128985,128849,0.00106,711,18375,18793,17895,0.928501,163747,163948,158639,0.968806,0.967618,0.968211
+"hongloumeng",855342,451792,451109,0.00151,119,44634,45595,41844,0.864813,580225,579791,545536,0.940215,0.940918,0.940566

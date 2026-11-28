@@ -13,6 +13,7 @@
 
 # package-building infra (not for the installed package)
 ^tools/bench($|/)
+^tools/compare($|/)
 ^examples$
 ^data-raw$
 ^tests/testthat/fixtures$

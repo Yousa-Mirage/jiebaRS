@@ -291,12 +291,42 @@ jiebaRS and jiebaR are both based on the jieba segmentation algorithm, but there
 
 ### Segmentation Similarity
 
-  | Corpus                   | Characters | jiebaRS tokens | jiebaR tokens | jiebaRS vocab | jiebaR vocab | Vocab Jaccard |
-  | ------------------------ | ---------: | -------------: | ------------: | ------------: | -----------: | :-----------: |
-  | Fortress Besieged        |    246,871 |        128,985 |       129,560 |        18,375 |       18,794 |     0.929     |
-  | Dream of the Red Chamber |    860,933 |        451,792 |       451,228 |        44,634 |       45,596 |     0.865     |
+Both packages use default settings. Whitespace-only tokens are excluded. The token difference is how many more tokens jiebaRS returns than jiebaR.
 
-The total token counts are close (within 0.2%), and the vocabularies overlap heavily. The main differences come from the different segmentation granularity of some proper nouns (e.g. jiebaRS merges the protagonist name "鸿渐" into a single word, while jiebaR splits it into "鸿" + "渐"), as well as minor differences in HMM-based OOV (out-of-vocabulary) boundary inference.
+```{r}
+#| label: compare-similarity
+#| echo: false
+
+sim <- read.csv("tools/compare/similarity.csv")
+diffs <- read.csv("tools/compare/differences.csv")
+num <- function(x) formatC(x, big.mark = ",", format = "d")
+pct <- function(x) sprintf("%.2f%%", 100 * x)
+fixed <- function(x) formatC(x, format = "f", digits = 3)
+between <- function(x, f) paste0(f(min(x)), "–", f(max(x)))
+freq <- function(corpus, term, pkg) {
+  num(diffs[diffs$corpus == corpus & diffs$term == term, pkg])
+}
+knitr::kable(
+  data.frame(
+    Corpus = c(weicheng = "Fortress Besieged", hongloumeng = "Dream of the Red Chamber")[sim$corpus],
+    Characters = num(sim$characters),
+    `jiebaRS tokens` = num(sim$tokens_jiebaRS),
+    `jiebaR tokens` = num(sim$tokens_jiebaR),
+    `Token difference` = pct(sim$token_difference),
+    `jiebaRS vocab` = num(sim$vocabulary_jiebaRS),
+    `jiebaR vocab` = num(sim$vocabulary_jiebaR),
+    `Vocab Jaccard` = fixed(sim$vocabulary_jaccard),
+    `Boundary F1` = fixed(sim$boundary_f1),
+    check.names = FALSE
+  ),
+  row.names = FALSE,
+  align = "lrrrrrrrr"
+)
+```
+
+Without whitespace tokens, the total token counts differ by `r between(abs(sim$token_difference), pct)`, and the vocabularies have a Jaccard similarity of `r between(sim$vocabulary_jaccard, fixed)`. To compare where tokens are split, the script also segments with `symbol = TRUE`, where both packages keep exactly the same characters. A token counts as identical when it starts and ends at the same positions; with jiebaR as the reference, the F1 score is `r between(sim$boundary_f1, fixed)`.
+
+The differences come mainly from their recognition of out-of-vocabulary words (HMM). With HMM disabled, the consistency rate can reach over 99.5%. For example, in *Fortress Besieged* jiebaRS almost always keeps the protagonist's name `"鸿渐"` as one word (`r freq("weicheng", "鸿渐", "jiebaRS")` times), while jiebaR does so only `r freq("weicheng", "鸿渐", "jiebaR")` times and otherwise splits it into `"鸿"` + `"渐"`. In *Dream of the Red Chamber*, jiebaR treats `"笑道"` ("said with a smile") as one word (`r freq("hongloumeng", "笑道", "jiebaR")` times), while jiebaRS splits it into `"笑"` + `"道"`.
 
 ### Speed
 

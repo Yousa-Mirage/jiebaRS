@@ -375,17 +375,29 @@ the Red Chamber* (红楼梦).
 
 ### Segmentation Similarity
 
-| Corpus | Characters | jiebaRS tokens | jiebaR tokens | jiebaRS vocab | jiebaR vocab | Vocab Jaccard |
-|----|---:|---:|---:|---:|---:|:--:|
-| Fortress Besieged | 246,871 | 128,985 | 129,560 | 18,375 | 18,794 | 0.929 |
-| Dream of the Red Chamber | 860,933 | 451,792 | 451,228 | 44,634 | 45,596 | 0.865 |
+Both packages use default settings. Whitespace-only tokens are excluded.
+The token difference is how many more tokens jiebaRS returns than
+jiebaR.
 
-The total token counts are close (within 0.2%), and the vocabularies
-overlap heavily. The main differences come from the different
-segmentation granularity of some proper nouns (e.g. jiebaRS merges the
-protagonist name “鸿渐” into a single word, while jiebaR splits it into
-“鸿” + “渐”), as well as minor differences in HMM-based OOV
-(out-of-vocabulary) boundary inference.
+| Corpus | Characters | jiebaRS tokens | jiebaR tokens | Token difference | jiebaRS vocab | jiebaR vocab | Vocab Jaccard | Boundary F1 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fortress Besieged | 246,625 | 128,985 | 128,849 | 0.11% | 18,375 | 18,793 | 0.929 | 0.968 |
+| Dream of the Red Chamber | 855,342 | 451,792 | 451,109 | 0.15% | 44,634 | 45,595 | 0.865 | 0.941 |
+
+Without whitespace tokens, the total token counts differ by 0.11%–0.15%,
+and the vocabularies have a Jaccard similarity of 0.865–0.929. To
+compare where tokens are split, the script also segments with
+`symbol = TRUE`, where both packages keep exactly the same characters. A
+token counts as identical when it starts and ends at the same positions;
+with jiebaR as the reference, the F1 score is 0.941–0.968.
+
+The differences come mainly from their recognition of out-of-vocabulary
+words (HMM). With HMM disabled, the consistency rate can reach over
+99.5%. For example, in *Fortress Besieged* jiebaRS almost always keeps
+the protagonist’s name `"鸿渐"` as one word (1,277 times), while jiebaR
+does so only 703 times and otherwise splits it into `"鸿"` + `"渐"`. In
+*Dream of the Red Chamber*, jiebaR treats `"笑道"` (“said with a smile”)
+as one word (1,399 times), while jiebaRS splits it into `"笑"` + `"道"`.
 
 ### Speed
 
