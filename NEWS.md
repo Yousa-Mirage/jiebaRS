@@ -45,8 +45,18 @@
 
 ### 性能
 
+全面提升了性能，所有结果与之前完全相同。
+
 - `get_idf()` 在文档数量较多时显著提速（2 万篇文档从约 19 秒降至 0.1 秒以内）。
 - `symbol = FALSE` 时的符号预处理改为在 Rust 中并行完成；批量分词提速约 2 倍。
+- 长文本的分词和词性标注会在不影响结果的位置自动拆分并行处理，整本《红楼梦》
+  分词和标注均快约 2.3 倍。
+- 使用内置词典的 worker 共享同一份词典，仅在被修改时复制：新建 `worker()` 从约
+  20 毫秒降至 0.03 毫秒，多个 `worker()` 时内存占用显著减少。
+- `count_ngrams()` 改为在 Rust 中计数和排序，快约 2–4 倍；`filter_segment()`
+  在文档较多、停用词表较大时最高快约 9 倍。
+- 按文档返回数据框的 `tagging()` 和 `keywords()` 快约 3–6 倍；`keywords()` 和
+  `textrank()` 的结果直接在 Rust 中生成。
 
 ## Changelog
 
@@ -106,10 +116,24 @@
 
 ### Performance
 
+Performance is improved throughout, with identical results.
+
 - `get_idf()` is much faster on many documents (20,000 documents went from
   about 19 seconds to under 0.1 seconds).
 - Symbol preprocessing for `symbol = FALSE` now runs in parallel in Rust
   instead of R's `gsub()`; batch segmentation is about 2x faster.
+- Long texts are split where the result cannot change and segmented or
+  tagged in parallel; segmenting or tagging all of *Dream of the Red Chamber*
+  is about 2.3x faster.
+- Workers using the embedded dictionary share one copy of it, copied only
+  when a worker is modified: `worker()` takes about 0.03 ms instead of 20 ms,
+  and each worker no longer uses about 14 MB of extra memory.
+- `count_ngrams()` counts and sorts in Rust and is about 2-4x faster;
+  `filter_segment()` is up to about 9x faster with many documents and large
+  stopword lists.
+- `tagging()` and `keywords()` returning one data frame per document are
+  about 3-6x faster, and `keywords()` and `textrank()` results are built
+  directly in Rust.
 
 # jiebaRS 0.3.1
 
