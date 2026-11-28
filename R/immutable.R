@@ -1,4 +1,4 @@
-# Block modifying jieba_worker objects with `$<-` and `[[<-`.
+# Block modifying jieba_worker objects with `$<-`, `[<-` and `[[<-`.
 #
 # A worker's settings live in its native Rust worker and are fixed when
 # worker() creates it. The R object only holds a handle to it and a copy of
@@ -11,17 +11,22 @@
 }
 
 #' @export
+`[<-.jieba_worker` <- function(x, i, ..., value) {
+  abort_modify_worker()
+}
+
+#' @export
 `[[<-.jieba_worker` <- function(x, i, ..., value) {
   abort_modify_worker()
 }
 
-abort_modify_worker <- function() {
+abort_modify_worker <- function(call = rlang::caller_env()) {
   cli::cli_abort(
     c(
-      "A {.cls jieba_worker} object cannot be modified.",
-      i = "Its settings are fixed when it is created. Create a new worker with {.fn worker} instead.",
+      "A {.cls jieba_worker} object can't be modified.",
+      i = "Build a new worker with {.fn worker} instead.",
       i = "To add words to its dictionary, use {.fn new_user_word}."
     ),
-    call = NULL
+    call = call
   )
 }

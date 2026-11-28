@@ -280,10 +280,24 @@
 # workers cannot be modified by assignment
 
     Code
-      w$config$topn <- 3
+      w$ptr <- NULL
     Condition
-      Error:
-      ! A <jieba_worker> object cannot be modified.
-      i Its settings are fixed when it is created. Create a new worker with `worker()` instead.
+      Error in `$<-`:
+      ! A <jieba_worker> object can't be modified.
+      i Build a new worker with `worker()` instead.
+      i To add words to its dictionary, use `new_user_word()`.
+    Code
+      w["x"] <- "y"
+    Condition
+      Error in `[<-`:
+      ! A <jieba_worker> object can't be modified.
+      i Build a new worker with `worker()` instead.
+      i To add words to its dictionary, use `new_user_word()`.
+    Code
+      w[["type"]] <- "tag"
+    Condition
+      Error in `[[<-`:
+      ! A <jieba_worker> object can't be modified.
+      i Build a new worker with `worker()` instead.
       i To add words to its dictionary, use `new_user_word()`.
 

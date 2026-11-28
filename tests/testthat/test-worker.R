@@ -396,11 +396,12 @@ test_that("copies of a worker object share its dictionary", {
 test_that("workers cannot be modified by assignment", {
   w <- worker(type = "keywords", topn = 10)
 
-  expect_snapshot(w$config$topn <- 3, error = TRUE)
-  expect_error(w[["type"]] <- "tag", class = "rlang_error")
-  expect_error(w$ptr <- NULL, class = "rlang_error")
+  expect_snapshot(error = TRUE, {
+    w$ptr <- NULL
+    w["x"] <- "y"
+    w[["type"]] <- "tag"
+  })
 
-  # The worker is unchanged and still works.
   expect_identical(w$config$topn, 10L)
   expect_identical(w$type, "keywords")
   expect_length(keywords("北京烤鸭真好吃，北京烤鸭", w), 2L)
