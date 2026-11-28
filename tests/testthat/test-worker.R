@@ -341,3 +341,54 @@ test_that("workers restored from serialization fail with a clear error", {
   # A freshly created worker is still valid and prints no status line.
   expect_snapshot(print(worker()))
 })
+
+test_that("modifying one worker never changes another or new workers", {
+  text <- "量子机器狗和超导量子比特"
+  baseline <- segment(text, worker())
+
+  first <- worker()
+  second <- worker()
+  new_user_word(first, c("量子机器狗", "超导量子比特"))
+
+  expect_identical(segment(text, first), c("量子机器狗", "和", "超导量子比特"))
+  expect_identical(segment(text, second), baseline)
+  expect_identical(segment(text, worker()), baseline)
+
+  user_file <- withr::local_tempfile()
+  writeLines("量子机器狗 1000 n", user_file, useBytes = TRUE)
+  with_user <- worker(user = user_file)
+
+  expect_identical(segment(text, with_user)[[1]], "量子机器狗")
+  expect_identical(segment(text, worker()), baseline)
+
+  # A custom HMM model replaces the model only in its own worker.
+  oov <- "鸿渐笑嘻嘻地说"
+  default_oov <- segment(oov, worker())
+
+  hmm_file <- withr::local_tempfile()
+  writeLines(
+    c(rep("0 0 0 0", 5), "鸿:0", "渐:0", "笑:0", "嘻:0", "地:0", "说:0"),
+    hmm_file,
+    useBytes = TRUE
+  )
+  invisible(worker(hmm = hmm_file))
+  expect_identical(segment(oov, worker()), default_oov)
+
+  fixture <- testthat::test_path("fixtures", "cidian", "象棋.scel")
+  if (file.exists(fixture)) {
+    cidian_worker <- worker()
+    import_cidian(cidian_worker, fixture)
+    expect_identical(segment(text, worker()), baseline)
+  }
+})
+
+test_that("copies of a worker object share its dictionary", {
+  # Worker objects have reference semantics: an R copy points to the same
+  # native worker, so modifying the copy modifies the original.
+  original <- worker()
+  copy <- original
+  new_user_word(copy, "量子机器狗")
+
+  expect_identical(segment("量子机器狗", original), "量子机器狗")
+  expect_identical(segment("量子机器狗", copy), "量子机器狗")
+})

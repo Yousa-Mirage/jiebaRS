@@ -1,6 +1,6 @@
 # count_ngrams(): count contiguous n-grams in segmented text.
 
-.validate_ngrams_input <- function(x) {
+.validate_ngrams_input <- function(x, call = rlang::caller_env()) {
   if (rlang::is_character(x)) {
     return(list(enc2utf8(x)))
   }
@@ -10,86 +10,27 @@
   }
 
   cli::cli_abort(
-    "{.arg x} must be a character vector or a list of character vectors."
+    "{.arg x} must be a character vector or a list of character vectors.",
+    call = call
   )
 }
 
-.validate_ngrams_n <- function(n) {
+# Validate `n` and return its unique values as an integer vector.
+.validate_ngrams_n <- function(n, call = rlang::caller_env()) {
   if (!rlang::is_integerish(n, finite = TRUE) || rlang::is_empty(n)) {
-    cli::cli_abort("{.arg n} must be a non-empty integer vector.")
+    cli::cli_abort("{.arg n} must be a non-empty integer vector.", call = call)
   }
-
-  n_int <- as.integer(n)
-  if (any(n_int < 1L) || any(n != n_int)) {
-    cli::cli_abort("{.arg n} must contain positive integers only.")
+  if (any(n < 1)) {
+    cli::cli_abort("{.arg n} must contain positive integers only.", call = call)
   }
-
-  unique(n_int)
-}
-
-.make_ngrams_one <- function(x, n, sep) {
-  len <- length(x)
-
-  if (len < n) {
-    return(character())
-  }
-
-  na <- is.na(x)
-
-  if (n == 1L) {
-    return(x[!na])
-  }
-
-  windows <- lapply(seq_len(n), function(i) i:(len - n + i))
-  args <- lapply(windows, function(idx) x[idx])
-  args$sep <- sep
-  ngrams <- do.call(paste, args)
-
-  if (!any(na)) {
-    return(ngrams)
-  }
-
-  # An n-gram is dropped if any of its tokens is missing.
-  has_na <- Reduce(`|`, lapply(windows, function(idx) na[idx]))
-  ngrams[!has_na]
-}
-
-.count_ngrams_df <- function(x, n, sep) {
-  docs <- .validate_ngrams_input(x)
-  n_values <- .validate_ngrams_n(n)
-
-  results <- vector("list", length(n_values))
-
-  for (i in seq_along(n_values)) {
-    n_i <- n_values[[i]]
-    terms_i <- unlist(
-      lapply(docs, .make_ngrams_one, n = n_i, sep = sep),
-      use.names = FALSE
-    )
-
-    if (length(terms_i) == 0L) {
-      next
-    }
-
-    uniq_terms <- unique(terms_i)
-    counts <- tabulate(match(terms_i, uniq_terms), nbins = length(uniq_terms))
-
-    results[[i]] <- data.frame(
-      term = uniq_terms,
-      n = rep.int(n_i, length(uniq_terms)),
-      count = counts
+  if (any(n > .Machine$integer.max)) {
+    cli::cli_abort(
+      "{.arg n} must not exceed {(.Machine$integer.max)}.",
+      call = call
     )
   }
 
-  if (all(vapply(results, is.null, logical(1)))) {
-    return(data.frame(
-      term = character(),
-      n = integer(),
-      count = integer()
-    ))
-  }
-
-  do.call(rbind, results)
+  unique(as.integer(n))
 }
 
 #' Count n-grams from segmented text
@@ -141,16 +82,22 @@ count_ngrams <- function(
   if (!rlang::is_bool(sort)) {
     cli::cli_abort("{.arg sort} must be a single `TRUE` or `FALSE` value.")
   }
+
   sep <- as.character(sep)
+  if (!rlang::is_string(sep)) {
+    cli::cli_abort("{.arg sep} must be a single string.")
+  }
+  sep <- enc2utf8(sep)
+
   format <- rlang::arg_match(format)
 
-  res <- .count_ngrams_df(x, n = n, sep = sep)
+  docs <- .validate_ngrams_input(x)
+  n_values <- .validate_ngrams_n(n)
 
-  if (isTRUE(sort) && nrow(res) > 1L) {
-    ord <- order(res$count, decreasing = TRUE, method = "radix")
-    res <- res[ord, , drop = FALSE]
-    rownames(res) <- NULL
-  }
+  # Counted (and, if requested, stably sorted by decreasing count) in Rust;
+  # otherwise ordered by size (as given) and then by first appearance.
+  res <- count_ngrams_worker(docs, n_values, sep, sort)
+  res <- new_df(term = res$term, n = res$n, count = res$count)
 
   switch(
     format,

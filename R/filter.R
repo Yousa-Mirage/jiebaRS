@@ -40,17 +40,23 @@ filter_segment <- function(
   input = deprecated()
 ) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    filter_words,
-    old_x = input,
-    fn = "filter_segment",
-    old_x_name = "input",
-    second_name = "filter_words",
-    old_second_name = NULL
-  )
-  x <- args$x
-  filter_words <- args$second
+  if (
+    !missing(input) ||
+      missing(x) ||
+      missing(filter_words)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      filter_words,
+      old_x = input,
+      fn = "filter_segment",
+      old_x_name = "input",
+      second_name = "filter_words",
+      old_second_name = NULL
+    )
+    x <- args$x
+    filter_words <- args$second
+  }
 
   if (!rlang::is_character(filter_words)) {
     cli::cli_abort("{.arg filter_words} must be a character vector.")
@@ -82,10 +88,36 @@ filter_segment <- function(
   }
 
   if (is.list(x) && all(vapply(x, is.character, logical(1)))) {
+    # Matching each document rebuilds the hash table of `filter_words`, which
+    # only matters when that table is large relative to the documents.
+    one_pass <- length(x) > 0L &&
+      2 * length(filter_words) * length(x) >= sum(lengths(x))
+    if (one_pass && all(vapply(lapply(x, names), is.null, logical(1)))) {
+      return(filter_documents(x, filter_words, keep_na))
+    }
     return(lapply(x, filter_one))
   }
 
   cli::cli_abort(
     "{.arg x} must be a character vector or a list of character vectors."
   )
+}
+
+# Filter a list of unnamed character vectors in one pass.
+filter_documents <- function(x, filter_words, keep_na) {
+  words <- enc2utf8(unlist(x, use.names = FALSE))
+  keep <- is.na(match(words, filter_words))
+  if (!keep_na) {
+    keep <- keep & !is.na(words)
+  }
+
+  doc <- rep.int(seq_along(x), lengths(x))
+  groups <- structure(
+    doc[keep],
+    levels = as.character(seq_along(x)),
+    class = "factor"
+  )
+  out <- split(words[keep], groups)
+  names(out) <- names(x)
+  out
 }

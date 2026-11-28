@@ -1,5 +1,4 @@
-# TF-IDF keyword extraction: keywords(), keywords_batch(), and keywords_df(),
-# plus the input check and result formatting shared with textrank().
+# TF-IDF keyword extraction: keywords(), keywords_batch(), and keywords_df().
 
 #' Extract keywords from text
 #'
@@ -61,18 +60,25 @@ keywords <- function(
   jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    worker,
-    old_x = code,
-    old_second = jiebar,
-    fn = "keywords",
-    old_x_name = "code",
-    second_name = "worker",
-    old_second_name = "jiebar"
-  )
-  x <- args$x
-  worker <- args$second
+  if (
+    !missing(code) ||
+      !missing(jiebar) ||
+      missing(x) ||
+      missing(worker)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      worker,
+      old_x = code,
+      old_second = jiebar,
+      fn = "keywords",
+      old_x_name = "code",
+      second_name = "worker",
+      old_second_name = "jiebar"
+    )
+    x <- args$x
+    worker <- args$second
+  }
 
   format <- rlang::arg_match(format)
   batch <- rlang::arg_match(batch)
@@ -86,14 +92,16 @@ keywords <- function(
   .check_keywords_code(x)
   x <- enc2utf8(x)
 
-  is_single <- length(x) == 1L
-  result <- if (is_single) {
-    keywords_worker(x[[1]], worker_ptr(worker))
-  } else {
-    keywords_batch_worker(x, worker_ptr(worker))
+  # The result is shaped in Rust according to `format` and `batch`.
+  if (length(x) == 1L) {
+    return(keywords_worker(x[[1]], worker_ptr(worker), format))
   }
-
-  .format_keywords(result, format, batch, is_single)
+  keywords_batch_worker(
+    x,
+    worker_ptr(worker),
+    format,
+    identical(batch, "flatten")
+  )
 }
 
 #' Extract keywords from a batch of strings
@@ -140,18 +148,25 @@ keywords_batch <- function(
   jiebar = deprecated()
 ) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    worker,
-    old_x = texts,
-    old_second = jiebar,
-    fn = "keywords_batch",
-    old_x_name = "texts",
-    second_name = "worker",
-    old_second_name = "jiebar"
-  )
-  x <- args$x
-  worker <- args$second
+  if (
+    !missing(texts) ||
+      !missing(jiebar) ||
+      missing(x) ||
+      missing(worker)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      worker,
+      old_x = texts,
+      old_second = jiebar,
+      fn = "keywords_batch",
+      old_x_name = "texts",
+      second_name = "worker",
+      old_second_name = "jiebar"
+    )
+    x <- args$x
+    worker <- args$second
+  }
 
   format <- rlang::arg_match(format)
   batch <- rlang::arg_match(batch)
@@ -180,17 +195,23 @@ keywords_batch <- function(
 #' @export
 keywords_df <- function(x, worker, ..., jiebar = deprecated()) {
   rlang::check_dots_empty()
-  args <- resolve_renamed_args(
-    x,
-    worker,
-    old_second = jiebar,
-    fn = "keywords_df",
-    old_x_name = NULL,
-    second_name = "worker",
-    old_second_name = "jiebar"
-  )
-  x <- args$x
-  worker <- args$second
+  if (
+    !missing(jiebar) ||
+      missing(x) ||
+      missing(worker)
+  ) {
+    args <- resolve_renamed_args(
+      x,
+      worker,
+      old_second = jiebar,
+      fn = "keywords_df",
+      old_x_name = NULL,
+      second_name = "worker",
+      old_second_name = "jiebar"
+    )
+    x <- args$x
+    worker <- args$second
+  }
 
   keywords(x, worker, format = "data.frame", batch = "flatten")
 }

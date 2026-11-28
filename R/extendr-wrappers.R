@@ -111,11 +111,13 @@ tagging_batch_worker <- function(texts, worker) .Call(wrap__tagging_batch_worker
 #' @param text Character scalar containing the input text.
 #' @param worker A native `JiebaWorker` handle created by the internal worker
 #'   constructor.
+#' @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+#'   validated by the R caller.
 #'
-#' @return A named list with `keyword` and `weight` vectors.
+#' @return The document's keywords in `format`.
 #' @noRd
 #' @keywords internal
-keywords_worker <- function(text, worker) .Call(wrap__keywords_worker, text, worker)
+keywords_worker <- function(text, worker, format) .Call(wrap__keywords_worker, text, worker, format)
 
 #' Extract TF-IDF keywords from multiple strings with an internal native worker.
 #'
@@ -125,12 +127,17 @@ keywords_worker <- function(text, worker) .Call(wrap__keywords_worker, text, wor
 #' @param texts Character vector containing the input strings.
 #' @param worker A native `JiebaWorker` handle created by the internal worker
 #'   constructor.
+#' @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+#'   validated by the R caller.
+#' @param flatten Logical scalar. `TRUE` combines all documents into one
+#'   result; `FALSE` returns a list with one result per document.
 #'
-#' @return A list where each element is a named list with `keyword` and
-#'   `weight` vectors.
+#' @return A list with one result per document in `format`, or one
+#'   combined result when `flatten` is `TRUE` (a data frame gains a
+#'   leading `doc_id` column).
 #' @noRd
 #' @keywords internal
-keywords_batch_worker <- function(texts, worker) .Call(wrap__keywords_batch_worker, texts, worker)
+keywords_batch_worker <- function(texts, worker, format, flatten) .Call(wrap__keywords_batch_worker, texts, worker, format, flatten)
 
 #' Extract TextRank keywords with an internal native worker.
 #'
@@ -140,11 +147,13 @@ keywords_batch_worker <- function(texts, worker) .Call(wrap__keywords_batch_work
 #' @param text Character scalar containing the input text.
 #' @param worker A native `JiebaWorker` handle created by the internal worker
 #'   constructor.
+#' @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+#'   validated by the R caller.
 #'
-#' @return A named list with `keyword` and `weight` vectors.
+#' @return The document's keywords in `format`.
 #' @noRd
 #' @keywords internal
-textrank_worker <- function(text, worker) .Call(wrap__textrank_worker, text, worker)
+textrank_worker <- function(text, worker, format) .Call(wrap__textrank_worker, text, worker, format)
 
 #' Extract TextRank keywords from multiple strings with an internal native
 #' worker.
@@ -155,12 +164,17 @@ textrank_worker <- function(text, worker) .Call(wrap__textrank_worker, text, wor
 #' @param texts Character vector containing the input strings.
 #' @param worker A native `JiebaWorker` handle created by the internal worker
 #'   constructor.
+#' @param format Character scalar: `"vector"`, `"data.frame"`, or `"legacy"`,
+#'   validated by the R caller.
+#' @param flatten Logical scalar. `TRUE` combines all documents into one
+#'   result; `FALSE` returns a list with one result per document.
 #'
-#' @return A list where each element is a named list with `keyword` and
-#'   `weight` vectors.
+#' @return A list with one result per document in `format`, or one
+#'   combined result when `flatten` is `TRUE` (a data frame gains a
+#'   leading `doc_id` column).
 #' @noRd
 #' @keywords internal
-textrank_batch_worker <- function(texts, worker) .Call(wrap__textrank_batch_worker, texts, worker)
+textrank_batch_worker <- function(texts, worker, format, flatten) .Call(wrap__textrank_batch_worker, texts, worker, format, flatten)
 
 #' Add user-defined words with an internal native worker.
 #'
@@ -205,5 +219,24 @@ import_cidian_worker <- function(worker, path, format, tag) .Call(wrap__import_c
 #' @noRd
 #' @keywords internal
 read_cidian_worker <- function(path, format) .Call(wrap__read_cidian_worker, path, format)
+
+#' Count n-grams through the internal native bridge.
+#'
+#' Internal bridge used by `count_ngrams()` to count contiguous n-grams of
+#' each requested size.
+#'
+#' @param docs List of UTF-8 character vectors, one per document. `NA`
+#'   tokens break n-grams.
+#' @param sizes Integer vector of unique positive n-gram sizes.
+#' @param sep Character scalar inserted between tokens of an n-gram.
+#' @param sort Logical scalar. When `TRUE`, rows are stably sorted by
+#'   decreasing count.
+#'
+#' @return A named list with `term`, `n`, and `count` vectors, ordered by
+#'   size (as given) and then by first appearance, or by decreasing count
+#'   with ties in that order when `sort` is `TRUE`.
+#' @noRd
+#' @keywords internal
+count_ngrams_worker <- function(docs, sizes, sep, sort) .Call(wrap__count_ngrams_worker, docs, sizes, sep, sort)
 
 # nolint end

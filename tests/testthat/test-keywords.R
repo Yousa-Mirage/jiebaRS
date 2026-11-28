@@ -258,3 +258,36 @@ test_that("keywords batch snapshots invalid inputs", {
     error = TRUE
   )
 })
+
+test_that("keyword results built in Rust match R constructions", {
+  docs <- c(
+    keyword_text,
+    "北京烤鸭真好吃，北京烤鸭",
+    "",
+    "今天纽约的天气真好啊，京华大酒店的张尧经理吃了一只北京烤鸭"
+  )
+  for (w in list(
+    worker(type = "keywords", topn = 5),
+    worker(type = "textrank", topn = 5)
+  )) {
+    f <- if (inherits(w, "jieba_keywords")) keywords else textrank
+    vectors <- f(docs, w)
+
+    # `legacy` names are the weights formatted by R's own sprintf().
+    legacy <- f(docs, w, format = "legacy")
+    for (i in seq_along(docs)) {
+      expect_identical(unname(legacy[[i]]), names(vectors[[i]]))
+      expect_identical(names(legacy[[i]]), sprintf("%.17g", vectors[[i]]))
+    }
+
+    flat <- f(docs, w, format = "data.frame", batch = "flatten")
+    expect_identical(
+      flat,
+      data.frame(
+        doc_id = rep.int(seq_along(docs), lengths(vectors)),
+        term = unlist(lapply(vectors, names), use.names = FALSE),
+        weight = unlist(vectors, use.names = FALSE)
+      )
+    )
+  }
+})

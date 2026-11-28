@@ -4,6 +4,7 @@
 
 use std::collections::BTreeSet;
 use std::io::Cursor;
+use std::sync::{Arc, OnceLock};
 
 use ahash::AHashSet;
 
@@ -64,7 +65,10 @@ impl WorkerFamily {
 
 #[extendr]
 pub struct JiebaWorker {
-    pub engine: Jieba,
+    /// The segmentation engine. Workers built from the embedded dictionary
+    /// share one engine until they are modified; see [`default_engine`] and
+    /// [`JiebaWorker::engine_mut`].
+    pub engine: Arc<Jieba>,
     pub family: WorkerFamily,
     pub use_hmm: bool,
     pub top_n: usize,
@@ -135,8 +139,8 @@ impl JiebaWorker {
         };
 
         let mut engine = if dict_path.is_empty() {
-            // Default: use the embedded dictionary.
-            Jieba::new()
+            // Default: share the embedded dictionary.
+            default_engine()
         } else {
             // `dict` replaces the main dictionary entirely.
             let entries = read_dictionary(dict_path, DictionaryKind::Main)?;
@@ -151,17 +155,19 @@ impl JiebaWorker {
                 })
                 .collect::<String>();
             let mut reader = Cursor::new(normalized);
-            Jieba::with_dict(&mut reader).map_err(|err| {
+            Arc::new(Jieba::with_dict(&mut reader).map_err(|err| {
                 Error::Other(format!(
                     "Failed to load custom main dictionary `{dict_path}`: {err}"
                 ))
-            })?
+            })?)
         };
 
         // `user` appends to whatever dictionary is in place (default or
         // custom `dict`).
         for user_path in &user_paths {
-            for entry in read_dictionary(user_path, DictionaryKind::User)? {
+            let entries = read_dictionary(user_path, DictionaryKind::User)?;
+            let engine = Arc::make_mut(&mut engine);
+            for entry in entries {
                 engine.add_word(&entry.word, entry.frequency, entry.tag.as_deref());
             }
         }
@@ -174,7 +180,7 @@ impl JiebaWorker {
                     "Failed to load custom HMM model `{hmm_model}`: {err}"
                 ))
             })?;
-            engine.set_hmm_model(model);
+            Arc::make_mut(&mut engine).set_hmm_model(model);
         }
 
         Ok(Self {
@@ -188,6 +194,14 @@ impl JiebaWorker {
             textrank_extractor,
             keep_symbols,
         })
+    }
+
+    /// Mutable access to this worker's engine, for adding words.
+    ///
+    /// If the engine is shared (for example the cached default dictionary),
+    /// it is cloned first, so other workers never see the change.
+    pub fn engine_mut(&mut self) -> &mut Jieba {
+        Arc::make_mut(&mut self.engine)
     }
 
     pub fn keep_token(&self, token: &str) -> bool {
@@ -216,6 +230,16 @@ fn is_stop_word(stop_words: &AHashSet<String>, token: &str) -> bool {
     has_uppercase && stop_words.contains(&token.to_lowercase())
 }
 
+/// The engine built from the embedded dictionary and HMM model.
+///
+/// It is built once per R session and shared by every worker that uses it.
+/// Workers clone it before their first modification (copy-on-write), so the
+/// shared engine never changes.
+pub fn default_engine() -> Arc<Jieba> {
+    static DEFAULT: OnceLock<Arc<Jieba>> = OnceLock::new();
+    Arc::clone(DEFAULT.get_or_init(|| Arc::new(Jieba::new())))
+}
+
 /// Whether `token` consists only of whitespace, such as `" "`, `"\n"`,
 /// `"\r\n"`, `"\t"`, or the ideographic space `"\u{3000}"`.
 pub fn is_whitespace_token(token: &str) -> bool {
@@ -226,7 +250,59 @@ pub fn is_whitespace_token(token: &str) -> bool {
 mod tests {
     use ahash::AHashSet;
 
-    use super::{is_stop_word, is_whitespace_token, keyword_stop_words};
+    use std::sync::Arc;
+
+    use super::{
+        JiebaWorker, WorkerConfig, default_engine, is_stop_word, is_whitespace_token,
+        keyword_stop_words,
+    };
+
+    fn new_mix_worker() -> JiebaWorker {
+        let config = WorkerConfig {
+            worker_type: "mix",
+            use_hmm: true,
+            hmm_model: "",
+            idf_path: "",
+            dict_path: "",
+            user_paths: Vec::new(),
+            top_n: 5,
+            min_keyword_length: 2,
+            stop_words: Vec::new(),
+            keep_symbols: false,
+        };
+        let Ok(worker) = JiebaWorker::new(config) else {
+            panic!("failed to build a default worker");
+        };
+        worker
+    }
+
+    fn words(worker: &JiebaWorker, text: &str) -> Vec<String> {
+        worker
+            .engine
+            .cut(text, true)
+            .into_iter()
+            .map(|token| token.word.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn default_workers_share_one_engine_until_modified() {
+        let mut first = new_mix_worker();
+        let second = new_mix_worker();
+        assert!(Arc::ptr_eq(&first.engine, &second.engine));
+        assert!(Arc::ptr_eq(&first.engine, &default_engine()));
+
+        let text = "量子机器狗";
+        let before = words(&second, text);
+        assert_ne!(before, vec![text]);
+
+        first.engine_mut().add_word(text, Some(1000), None);
+        assert!(!Arc::ptr_eq(&first.engine, &second.engine));
+        assert_eq!(words(&first, text), vec![text]);
+        // Neither the other worker nor the shared default engine changes.
+        assert_eq!(words(&second, text), before);
+        assert_eq!(words(&new_mix_worker(), text), before);
+    }
 
     #[test]
     fn keyword_stop_words_include_all_whitespace_tokens() {

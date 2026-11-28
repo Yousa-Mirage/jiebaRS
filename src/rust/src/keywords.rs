@@ -1,10 +1,11 @@
 //! TF-IDF and TextRank keyword extraction for single strings and, in parallel, for batches,
 //! including Python jieba-style normalization of TextRank weights.
 
+use extendr_api::prelude::*;
 use extendr_api::{Error, Result};
 use jieba_rs::{Keyword, KeywordExtract, TextRank, TfIdf};
-use rayon::prelude::*;
 
+use crate::parallel;
 use crate::worker::JiebaWorker;
 
 impl JiebaWorker {
@@ -48,7 +49,8 @@ impl JiebaWorker {
     where
         F: Fn(&str) -> Vec<Keyword> + Sync,
     {
-        texts.par_iter().map(|&text| extract(text)).collect()
+        // Keyword weights depend on the whole text, so texts are never split.
+        parallel::map_texts(texts, parallel::KEYWORDS_MIN_BYTES, extract)
     }
 
     pub fn extract_keywords(&self, text: &str) -> Result<Vec<Keyword>> {
@@ -71,6 +73,152 @@ impl JiebaWorker {
         Ok(Self::par_extract(texts, |text| {
             self.textrank_one(extractor, text)
         }))
+    }
+}
+
+/// The shapes `keywords()` and `textrank()` can return, matching their
+/// `format` argument (validated in R).
+#[derive(Clone, Copy)]
+pub enum KeywordFormat {
+    /// A numeric vector of weights, named by keyword.
+    Vector,
+    /// A data frame with `term` and `weight` columns.
+    DataFrame,
+    /// A character vector of keywords, named by weight (the `jiebaR` layout).
+    Legacy,
+}
+
+impl KeywordFormat {
+    pub fn from_r(format: &str) -> Result<Self> {
+        match format {
+            "vector" => Ok(Self::Vector),
+            "data.frame" => Ok(Self::DataFrame),
+            "legacy" => Ok(Self::Legacy),
+            _ => Err(Error::Other(format!("Unknown keyword format `{format}`."))),
+        }
+    }
+}
+
+/// One document's keywords as an R object in `format`.
+pub fn keywords_to_r(records: &[Keyword], format: KeywordFormat) -> Result<Robj> {
+    shape(None, records.iter(), format)
+}
+
+/// Several documents' keywords: a list with one result per document or, when
+/// `flatten` is `TRUE`, one combined result. A combined data frame starts with
+/// a `doc_id` column giving each row's document (1-based).
+pub fn keyword_batch_to_r(
+    results: &[Vec<Keyword>],
+    format: KeywordFormat,
+    flatten: bool,
+) -> Result<Robj> {
+    if !flatten {
+        let docs = results
+            .iter()
+            .map(|records| keywords_to_r(records, format))
+            .collect::<Result<Vec<_>>>()?;
+        return Ok(List::from_values(docs).into());
+    }
+
+    let doc_ids: Vec<i32> = results
+        .iter()
+        .enumerate()
+        .flat_map(|(i, records)| {
+            // Documents come from an R character vector, so they fit in i32.
+            let id = i32::try_from(i + 1).unwrap_or(i32::MAX);
+            std::iter::repeat_n(id, records.len())
+        })
+        .collect();
+    shape(Some(doc_ids), results.iter().flatten(), format)
+}
+
+fn shape<'a, I>(doc_ids: Option<Vec<i32>>, records: I, format: KeywordFormat) -> Result<Robj>
+where
+    I: Iterator<Item = &'a Keyword> + Clone,
+{
+    let keywords = || records.clone().map(|record| record.keyword.as_str());
+    let weights = || records.clone().map(|record| record.weight);
+
+    let out: Robj = match format {
+        KeywordFormat::Vector => {
+            let mut v: Robj = Doubles::from_values(weights().collect::<Vec<_>>()).into();
+            v.set_names(keywords().collect::<Vec<_>>())?;
+            v
+        }
+        KeywordFormat::Legacy => {
+            let mut v: Robj = Strings::from_values(keywords().collect::<Vec<_>>()).into();
+            v.set_names(weights().map(format_g17).collect::<Vec<_>>())?;
+            v
+        }
+        KeywordFormat::DataFrame => {
+            let term = Strings::from_values(keywords().collect::<Vec<_>>());
+            let weight = Doubles::from_values(weights().collect::<Vec<_>>());
+            let n = term.len();
+            let mut df: Robj = match doc_ids {
+                Some(ids) => list!(
+                    doc_id = Integers::from_values(ids),
+                    term = term,
+                    weight = weight
+                ),
+                None => list!(term = term, weight = weight),
+            }
+            .into();
+            // Same attributes, in the same order, as `new_df()` in R.
+            df.set_class(["data.frame"])?;
+            df.set_attrib(row_names_symbol(), compact_row_names(n))?;
+            df
+        }
+    };
+    Ok(out)
+}
+
+/// R's compact representation of automatic row names, `c(NA, -n)`.
+fn compact_row_names(n: usize) -> Integers {
+    if n == 0 {
+        return Integers::new(0);
+    }
+    // Rows come from R vectors, so `n` fits in i32.
+    let n = i32::try_from(n).unwrap_or(i32::MAX);
+    Integers::from_values([Rint::na(), Rint::from(-n)])
+}
+
+/// Format `x` like C's `printf("%.17g", x)`, as R's `sprintf("%.17g", x)` does.
+///
+/// With precision P = 17 and X the decimal exponent of `x` rounded to P
+/// significant digits, C uses fixed notation with P - 1 - X decimals when
+/// -4 <= X < P and scientific notation otherwise, then removes trailing zeros.
+fn format_g17(x: f64) -> String {
+    const P: i32 = 17;
+    if x.is_nan() {
+        return "NaN".to_string();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "Inf" } else { "-Inf" }.to_string();
+    }
+    if x == 0.0 {
+        return if x.is_sign_negative() { "-0" } else { "0" }.to_string();
+    }
+
+    // Rust's exponent formatting rounds correctly to P significant digits.
+    let scientific = format!("{:.*e}", (P - 1) as usize, x);
+    let (mantissa, exponent) = scientific.split_once('e').unwrap_or((&scientific, "0"));
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+
+    if (-4..P).contains(&exponent) {
+        let decimals = usize::try_from(P - 1 - exponent).unwrap_or(0);
+        trim_fraction(&format!("{x:.decimals$}")).to_string()
+    } else {
+        let sign = if exponent < 0 { '-' } else { '+' };
+        format!("{}e{sign}{:02}", trim_fraction(mantissa), exponent.abs())
+    }
+}
+
+/// Remove trailing zeros after a decimal point, and the point if nothing is left.
+fn trim_fraction(s: &str) -> &str {
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.')
+    } else {
+        s
     }
 }
 
