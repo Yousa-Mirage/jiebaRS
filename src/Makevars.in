@@ -34,8 +34,17 @@ $(STATLIB):
 		cp rust/vendor-config.toml $(CARGOTMP)/config.toml; \
 	fi
 
+	# On macOS, the `cc` crate builds the C code of dependencies (zstd, used by
+	# jieba-rs) for the Xcode SDK's macOS version unless MACOSX_DEPLOYMENT_TARGET
+	# is set, which can be newer than the version R links for. Use rustc's own
+	# default instead, which the Rust code is built for, unless one is set.
 	export CARGO_HOME=$(CARGOTMP) && \
 	export PATH="$(PATH):$(HOME)/.cargo/bin" && \
+	if [ "$$(uname)" = "Darwin" ] && [ -z "$${MACOSX_DEPLOYMENT_TARGET}" ]; then \
+		deployment_target=$$(rustc --print deployment-target 2>/dev/null) && \
+		export "$$deployment_target" && \
+		echo "=== Using $$deployment_target ==="; \
+	fi; \
 	@WASM_CFLAGS@@PANIC_EXPORTS@RUSTFLAGS="$(RUSTFLAGS) --print=native-static-libs" cargo build @CRAN_FLAGS@ --lib @PROFILE@ --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR) @TARGET@
 
 	# Always clean up CARGOTMP
