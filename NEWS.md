@@ -1,4 +1,4 @@
-# jiebaRS (development version)
+# jiebaRS 0.4.1
 
 ## 更新记录
 
