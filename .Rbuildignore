@@ -29,6 +29,7 @@
 ^[.]?air[.]toml$
 ^justfile$
 ^AGENTS\.md$
+^CLAUDE\.md$
 ^README\.Rmd$
 ^README_zh\.Rmd$
 ^README_en\.Rmd$
