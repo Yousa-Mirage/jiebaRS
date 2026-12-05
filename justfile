@@ -1,3 +1,6 @@
+export LANG := "en_US.UTF-8"
+export LC_ALL := "en_US.UTF-8"
+
 alias fmt := format
 alias doc := build
 alias lint := check
