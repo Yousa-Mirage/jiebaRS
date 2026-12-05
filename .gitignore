@@ -40,7 +40,6 @@ jieba-rs.xml
 # editor directories
 .vscode/
 .zed/
-src/rust/vendor
 
 # cran info
 cran-comments.md
@@ -49,3 +48,7 @@ CRAN-SUBMISSION
 # Temporary files
 /test.R
 /test.r
+
+# Agents files
+AGENTS.md
+CLAUDE.md
