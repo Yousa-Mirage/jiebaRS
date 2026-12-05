@@ -52,3 +52,7 @@ CRAN-SUBMISSION
 # Agents files
 AGENTS.md
 CLAUDE.md
+
+# IDE settings
+.vscode
+.zed
