@@ -37,11 +37,8 @@
 ^LICENSE\.md$
 ^pkgdown$
 ^cran-comments\.md$
+^dev\.md$
 ^CRAN-SUBMISSION$
-
-# reference dumps from jiebaR / jieba-rs (not part of the package)
-^jiebaR\.xml$
-^jieba-rs\.xml$
 
 # temporary files
 ^test\.r$

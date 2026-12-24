@@ -30,12 +30,9 @@ src/rust/vendor-config.toml
 src/Makevars
 src/Makevars.win
 
-# pkgdown site
+# documentation files
 docs/
-
-# reference dumps from jiebaR / jieba-rs (not part of the package)
-jiebaR.xml
-jieba-rs.xml
+dev.md
 
 # editor directories
 .vscode/
