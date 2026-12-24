@@ -45,16 +45,9 @@ Tag one or more strings with a \code{jieba_worker} created by \code{\link[=worke
 \item \code{"legacy"}: the old \code{jiebaR} layout with token values and tag names.
 }
 
-In the current release benchmarks on the bundled \emph{Fortress Besieged} and
-\emph{Dream of the Red Chamber} texts, \code{jiebaRS::tagging()} is about \strong{1.6x to
-1.8x faster} than \code{jiebaR::tagging()} when each novel is tagged as one long
-string. When the same content is split into many strings and processed in
-batch, \code{jiebaRS::tagging()} is about \strong{2x to 5x faster} than \code{jiebaR}.
-
-For very long texts, splitting before tagging is usually faster than sending
-one huge string. In the same release benchmarks, the best results appeared
-around \strong{32 to 128 chunks}, while much finer splitting still helped but was
-no longer optimal.
+Multiple strings are tagged in parallel, and a very long string is split and
+tagged in parallel automatically, with the same result. See the package README
+for benchmarks against \code{jiebaR}.
 
 When \code{x} contains multiple strings, \code{batch} controls how the per-string
 results are aggregated:

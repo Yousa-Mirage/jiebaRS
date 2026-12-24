@@ -44,11 +44,8 @@ returned object depends on \code{batch}:
 \item \code{"flatten"}: one concatenated character vector.
 }
 
-In the current release benchmarks on the bundled \emph{Fortress Besieged} and
-\emph{Dream of the Red Chamber} texts, batch segmentation reaches about \strong{7x to
-12x speedup} over the comparable \code{jiebaR} workflow on many-string inputs.
-For very long texts, splitting into about \strong{32 to 128 chunks} before calling
-\code{segment_batch()} is recommended for good throughput.
+The strings are segmented in parallel, and very long strings are split
+automatically, with the same result.
 }
 \examples{
 seg <- worker()

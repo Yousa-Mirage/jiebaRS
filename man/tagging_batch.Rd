@@ -49,12 +49,8 @@ vector, while \code{"data.frame"} produces a combined data frame with a
 \code{doc_id} column.
 }
 
-In the current release benchmarks on the bundled \emph{Fortress Besieged} and
-\emph{Dream of the Red Chamber} texts, batch tagging is about \strong{2x to 5x faster}
-than the comparable \code{jiebaR} workflow on many-string inputs. For very long
-texts, the best throughput was usually reached by splitting into about \strong{32
-to 128 chunks}, while much finer splitting still helped but was no longer
-optimal.
+The strings are tagged in parallel, and very long strings are split
+automatically, with the same result.
 }
 \examples{
 tagger <- worker(type = "tag")

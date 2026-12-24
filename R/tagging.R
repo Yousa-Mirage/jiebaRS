@@ -22,16 +22,9 @@
 #' - `"data.frame"`: a data frame with `term` and `tag` columns.
 #' - `"legacy"`: the old `jiebaR` layout with token values and tag names.
 #'
-#' In the current release benchmarks on the bundled *Fortress Besieged* and
-#' *Dream of the Red Chamber* texts, `jiebaRS::tagging()` is about **1.6x to
-#' 1.8x faster** than `jiebaR::tagging()` when each novel is tagged as one long
-#' string. When the same content is split into many strings and processed in
-#' batch, `jiebaRS::tagging()` is about **2x to 5x faster** than `jiebaR`.
-#'
-#' For very long texts, splitting before tagging is usually faster than sending
-#' one huge string. In the same release benchmarks, the best results appeared
-#' around **32 to 128 chunks**, while much finer splitting still helped but was
-#' no longer optimal.
+#' Multiple strings are tagged in parallel, and a very long string is split and
+#' tagged in parallel automatically, with the same result. See the package README
+#' for benchmarks against `jiebaR`.
 #'
 #' When `x` contains multiple strings, `batch` controls how the per-string
 #' results are aggregated:
@@ -164,12 +157,8 @@ tagging <- function(
 #'   vector, while `"data.frame"` produces a combined data frame with a
 #'   `doc_id` column.
 #'
-#' In the current release benchmarks on the bundled *Fortress Besieged* and
-#' *Dream of the Red Chamber* texts, batch tagging is about **2x to 5x faster**
-#' than the comparable `jiebaR` workflow on many-string inputs. For very long
-#' texts, the best throughput was usually reached by splitting into about **32
-#' to 128 chunks**, while much finer splitting still helped but was no longer
-#' optimal.
+#' The strings are tagged in parallel, and very long strings are split
+#' automatically, with the same result.
 #'
 #' @param x A non-empty character vector to tag.
 #' @param worker A `jieba_worker` object created with `worker(type = "tag")`.

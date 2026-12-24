@@ -44,14 +44,10 @@ non-number, and non-mark characters are replaced with spaces before
 segmentation, so the same input is returned as \code{AK}, \code{47}, \code{N95}, \code{X},
 \code{900}, \code{4}, and \code{55}.
 
-In the current release benchmarks on the bundled \emph{Fortress Besieged} and
-\emph{Dream of the Red Chamber} texts, \code{jiebaRS::segment()} is about \strong{1.7x to
-1.9x faster} than \code{jiebaR::segment()} when each novel is segmented as one
-long string. When the input is many short strings segmented in parallel,
-\code{jiebaRS::segment()} reaches about \strong{7x to 12x speedup} over \code{jiebaR}.
-
-For very long texts, splitting into about \strong{32 to 128 chunks} before
-segmentation is recommended for good throughput.
+Multiple strings are segmented in parallel, and a very long string is split
+and segmented in parallel automatically, with the same result. See the package
+README for benchmarks against
+\code{jiebaR}.
 
 For multiple input strings, the argument \code{batch} controls how the
 per-string token vectors are aggregated:

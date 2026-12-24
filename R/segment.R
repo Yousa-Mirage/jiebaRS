@@ -16,14 +16,10 @@
 #' segmentation, so the same input is returned as `AK`, `47`, `N95`, `X`,
 #' `900`, `4`, and `55`.
 #'
-#' In the current release benchmarks on the bundled *Fortress Besieged* and
-#' *Dream of the Red Chamber* texts, `jiebaRS::segment()` is about **1.7x to
-#' 1.9x faster** than `jiebaR::segment()` when each novel is segmented as one
-#' long string. When the input is many short strings segmented in parallel,
-#' `jiebaRS::segment()` reaches about **7x to 12x speedup** over `jiebaR`.
-#'
-#' For very long texts, splitting into about **32 to 128 chunks** before
-#' segmentation is recommended for good throughput.
+#' Multiple strings are segmented in parallel, and a very long string is split
+#' and segmented in parallel automatically, with the same result. See the package
+#' README for benchmarks against
+#' `jiebaR`.
 #'
 #' For multiple input strings, the argument `batch` controls how the
 #' per-string token vectors are aggregated:
@@ -125,11 +121,8 @@ segment <- function(
 #' - `"data.frame"`: a data frame with `doc_id` and `word` columns.
 #' - `"flatten"`: one concatenated character vector.
 #'
-#' In the current release benchmarks on the bundled *Fortress Besieged* and
-#' *Dream of the Red Chamber* texts, batch segmentation reaches about **7x to
-#' 12x speedup** over the comparable `jiebaR` workflow on many-string inputs.
-#' For very long texts, splitting into about **32 to 128 chunks** before calling
-#' `segment_batch()` is recommended for good throughput.
+#' The strings are segmented in parallel, and very long strings are split
+#' automatically, with the same result.
 #'
 #' @param x A character vector of strings to segment.
 #' @param worker A `jieba_worker` object.

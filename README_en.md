@@ -129,8 +129,8 @@ segment_batch(texts, cutter, batch = "data.frame")
 #> 8      2     聪明
 ```
 
-If you want to segment a very long text parallelly, you can split it
-into 32\~128 chunks and then use `segment_batch()`.
+Very long texts are split and processed in parallel automatically, with
+the same result, so there is no need to split them yourself.
 
 ### Speech Tagging
 
