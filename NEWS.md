@@ -1,3 +1,29 @@
+# jiebaRS (development version)
+
+## 更新记录
+
+### 修复
+
+- `worker(type = "full")` 现在会保留词典中没有的汉字（如“燹”），此前会将其丢弃。
+
+### 性能
+
+- 更新至 `jieba-rs` 0.12.1 和 `cidian-rs` 0.2.0。以整本《红楼梦》为例，`keywords()`
+  快约 2.4 倍，`textrank()` 快约 1.4 倍，分词和词性标注快约 10%–20%。
+
+## Changelog
+
+### Bug fixes
+
+- `worker(type = "full")` now keeps Chinese characters that are not in the
+  dictionary (such as "燹") instead of dropping them.
+
+### Performance
+
+- Updated to `jieba-rs` 0.12.1 and `cidian-rs` 0.2.0. On all of *Dream of the Red
+  Chamber*, `keywords()` is about 2.4x faster, `textrank()` about 1.4x faster,
+  and segmentation and tagging about 10-20% faster.
+
 # jiebaRS 0.4.1
 
 ## 更新记录

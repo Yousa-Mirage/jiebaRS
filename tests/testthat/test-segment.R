@@ -228,3 +228,11 @@ test_that("segment_batch forwards explicit formats", {
     )
   )
 })
+
+test_that("full segmentation keeps characters missing from the dictionary", {
+  # jieba-rs before 0.12.1 dropped them.
+  expect_identical(
+    segment("\u6211\u71f9\u6211", worker(type = "full")),
+    c("\u6211", "\u71f9", "\u6211")
+  )
+})

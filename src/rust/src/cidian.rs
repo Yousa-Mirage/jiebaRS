@@ -7,16 +7,11 @@ use extendr_api::{Error, Result};
 use crate::worker::JiebaWorker;
 
 fn parse_dictionary(path: &str, format: &str) -> Result<parser::Dictionary> {
-    let dictionary = match format {
-        "scel" => parser::scel::parse_file(path),
-        "qcel" => parser::qcel::parse_file(path),
-        "qpyd" => parser::qpyd::parse_file(path),
-        "bdict" => parser::bdict::parse_file(path),
-        "bcd" => parser::bcd::parse_file(path),
-        _ => unreachable!("unsupported input-method dictionary format: {format}"),
-    };
+    let format: parser::Format = format
+        .parse()
+        .map_err(|error: parser::ParseFormatError| Error::Other(error.to_string()))?;
 
-    dictionary.map_err(|error| {
+    parser::parse_file(path, format).map_err(|error| {
         Error::Other(format!(
             "Failed to parse input-method dictionary `{path}`: {error}"
         ))
