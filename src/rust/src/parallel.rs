@@ -8,15 +8,16 @@
 //! token anyway, so its pieces give exactly the same result.
 //!
 //! Each threshold is the measured break-even point, so every input size takes
-//! the faster path. Speedups of parallel over sequential work, end to end in R
-//! on Dream of the Red Chamber with 10 threads:
+//! the faster path. They depend on how fast `jieba-rs` is, so measure them again
+//! when updating it. Speedups of parallel over sequential work with `jieba-rs`
+//! 0.12.1, end to end in R on Dream of the Red Chamber with 10 threads:
 //!
-//! | Task           | Batch of lines, by total size     | One text, by size            |
-//! | -------------- | --------------------------------- | ---------------------------- |
-//! | Segmentation   | 0.83x 16 KB, 0.98x 24, 1.12x 32   | 0.93x 23 KB, 1.01x 29, 1.12x 36 |
-//! | Tagging        | 0.89x 8 KB, 1.04x 12, 1.18x 16    | 1.01x 6 KB, 1.06x 12, 1.17x 17  |
-//! | Keywords       | 0.95x 8 KB, 1.19x 12              | (never split)                |
-//! | Symbol removal | 0.82x 16 KB, 1.13x 32 (in Rust)   | (any character boundary)     |
+//! | Task           | Batch of lines, by total size     | One text, by size               |
+//! | -------------- | --------------------------------- | ------------------------------- |
+//! | Segmentation   | 0.97x 48 KB, 1.05x 56, 1.13x 64   | 0.96x 48 KB, 1.04x 56, 1.14x 64 |
+//! | Tagging        | 0.96x 36 KB, 1.04x 42, 1.10x 48   | 0.94x 36 KB, 0.99x 42, 1.07x 48 |
+//! | Keywords       | 0.89x 20 KB, 1.04x 26             | (never split)                   |
+//! | Symbol removal | 0.82x 16 KB, 1.13x 32 (in Rust)   | (any character boundary)        |
 //!
 //! Far above the thresholds, a single long text is segmented or tagged about
 //! 2.5x faster, and batches several times faster.
@@ -24,14 +25,14 @@
 use rayon::prelude::*;
 
 /// Segmentation runs in parallel from this total input size.
-pub const SEGMENT_MIN_BYTES: usize = 28 * 1024;
+pub const SEGMENT_MIN_BYTES: usize = 52 * 1024;
 
 /// Tagging does more work per byte than segmentation, so it pays off earlier.
-pub const TAG_MIN_BYTES: usize = 12 * 1024;
+pub const TAG_MIN_BYTES: usize = 42 * 1024;
 
 /// Keyword extraction runs in parallel from this total input size. Keyword
 /// weights depend on the whole text, so texts are never split.
-pub const KEYWORDS_MIN_BYTES: usize = 10 * 1024;
+pub const KEYWORDS_MIN_BYTES: usize = 24 * 1024;
 
 /// Removing symbols runs in parallel from this total input size.
 pub const STRIP_MIN_BYTES: usize = 32 * 1024;
