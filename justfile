@@ -29,6 +29,7 @@ build:
     @echo "✅ Package built successfully!"
 
 test:
+    @Rscript -e "pkgbuild::compile_dll(quiet = TRUE)"
     TESTTHAT_CPUS=4 Rscript -e "devtools::test(reporter = 'summary')"
     cargo test --quiet --manifest-path src/rust/Cargo.toml
 
