@@ -130,7 +130,7 @@ segment_batch(texts, cutter, batch = "data.frame")
 ```
 
 If you want to segment a very long text parallelly, you can split it
-into 32~128 chunks and then use `segment_batch()`.
+into 32\~128 chunks and then use `segment_batch()`.
 
 ### Speech Tagging
 
@@ -411,35 +411,35 @@ jiebaR.
 
 | Corpus | Task | Input | jiebaR | jiebaRS per string | jiebaRS batch | Per-string speedup | Batch speedup |
 |:---|:---|:---|---:|---:|---:|---:|---:|
-| Fortress Besieged | Segmentation | Whole text (1) | 43.0 | 3.8 | 3.9 | 11.3x | 11.1x |
-| Fortress Besieged | Segmentation | Paragraphs (245) | 49.1 | 9.7 | 4.2 | 5.0x | 11.8x |
-| Fortress Besieged | Segmentation | Sentences (8,849) | 154.3 | 54.2 | 6.1 | 2.9x | 25.1x |
-| Fortress Besieged | POS tagging | Whole text (1) | 59.2 | 6.9 | 7.0 | 8.6x | 8.4x |
-| Fortress Besieged | POS tagging | Paragraphs (245) | 61.2 | 17.7 | 6.9 | 3.5x | 8.9x |
-| Fortress Besieged | POS tagging | Sentences (8,849) | 155.6 | 220.2 | 29.3 | 0.7x | 5.3x |
-| Fortress Besieged | Keywords | Whole text (1) | 54.7 | 13.1 | 13.2 | 4.2x | 4.1x |
-| Fortress Besieged | Keywords | Paragraphs (245) | 61.1 | 31.1 | 5.6 | 2.0x | 10.8x |
-| Dream of the Red Chamber | Segmentation | Whole text (1) | 154.2 | 19.2 | 19.8 | 8.0x | 7.8x |
-| Dream of the Red Chamber | Segmentation | Paragraphs (2,654) | 216.2 | 60.1 | 19.5 | 3.6x | 11.1x |
-| Dream of the Red Chamber | Segmentation | Sentences (16,095) | 391.2 | 135.2 | 23.7 | 2.9x | 16.5x |
-| Dream of the Red Chamber | POS tagging | Whole text (1) | 196.4 | 31.9 | 31.8 | 6.2x | 6.2x |
-| Dream of the Red Chamber | POS tagging | Paragraphs (2,654) | 237.0 | 131.6 | 35.6 | 1.8x | 6.7x |
-| Dream of the Red Chamber | POS tagging | Sentences (16,095) | 419.3 | 471.9 | 74.6 | 0.9x | 5.6x |
-| Dream of the Red Chamber | Keywords | Whole text (1) | 177.9 | 50.9 | 50.8 | 3.5x | 3.5x |
-| Dream of the Red Chamber | Keywords | Paragraphs (2,654) | 250.2 | 312.7 | 17.8 | 0.8x | 14.1x |
+| Fortress Besieged | Segmentation | Whole text (1) | 46.3 | 3.4 | 3.4 | 13.7x | 13.4x |
+| Fortress Besieged | Segmentation | Paragraphs (245) | 51.5 | 7.5 | 3.6 | 6.8x | 14.5x |
+| Fortress Besieged | Segmentation | Sentences (8,849) | 149.6 | 49.5 | 5.6 | 3.0x | 26.7x |
+| Fortress Besieged | POS tagging | Whole text (1) | 53.8 | 6.1 | 6.6 | 8.8x | 8.2x |
+| Fortress Besieged | POS tagging | Paragraphs (245) | 60.7 | 12.6 | 5.4 | 4.8x | 11.2x |
+| Fortress Besieged | POS tagging | Sentences (8,849) | 143.9 | 167.9 | 25.9 | 0.9x | 5.5x |
+| Fortress Besieged | Keywords | Whole text (1) | 50.1 | 5.9 | 5.8 | 8.5x | 8.7x |
+| Fortress Besieged | Keywords | Paragraphs (245) | 60.1 | 23.4 | 3.2 | 2.6x | 18.6x |
+| Dream of the Red Chamber | Segmentation | Whole text (1) | 141.6 | 16.4 | 16.5 | 8.6x | 8.6x |
+| Dream of the Red Chamber | Segmentation | Paragraphs (2,654) | 190.1 | 45.2 | 15.9 | 4.2x | 12.0x |
+| Dream of the Red Chamber | Segmentation | Sentences (16,095) | 353.4 | 117.1 | 23.6 | 3.0x | 15.0x |
+| Dream of the Red Chamber | POS tagging | Whole text (1) | 210.3 | 36.5 | 29.6 | 5.8x | 7.1x |
+| Dream of the Red Chamber | POS tagging | Paragraphs (2,654) | 264.7 | 122.0 | 32.5 | 2.2x | 8.1x |
+| Dream of the Red Chamber | POS tagging | Sentences (16,095) | 452.3 | 376.5 | 71.2 | 1.2x | 6.4x |
+| Dream of the Red Chamber | Keywords | Whole text (1) | 186.6 | 21.2 | 22.2 | 8.8x | 8.4x |
+| Dream of the Red Chamber | Keywords | Paragraphs (2,654) | 254.5 | 274.7 | 15.2 | 0.9x | 16.7x |
 
 On a single long text, jiebaRS automatically splits it where the result
 cannot change and processes the pieces in parallel: segmentation is
-7.8–11.1x and tagging 6.2–8.4x faster than jiebaR. Keyword extraction
-needs the whole text and is not split; it is 3.5–4.1x faster. On many
-strings, a batch call runs in parallel and is 5.3–25.1x faster. Called
-once per string, segmentation is still 2.9–5.0x faster, but tagging and
+8.6–13.4x and tagging 7.1–8.2x faster than jiebaR. Keyword extraction
+needs the whole text and is not split; it is 8.4–8.7x faster. On many
+strings, a batch call runs in parallel and is 5.5–26.7x faster. Called
+once per string, segmentation is still 3.0–6.8x faster, but tagging and
 keyword extraction have a higher fixed cost per call and can be slower
-than jiebaR on many very short inputs (down to 0.7x). When processing
+than jiebaR on many very short inputs (down to 0.9x). When processing
 many strings, pass the whole character vector in one call.
 
-Test environment: Apple M5, macOS Golden Gate 27.2.1, R version 4.6.2
-(2026-10-29), jiebaRS 0.4.0, jiebaR 0.11.
+Test environment: Apple M5, macOS Golden Gate 27.3, R version 4.6.2
+(2026-10-29), jiebaRS 0.4.1, jiebaR 0.11.
 
 ## Acknowledgments
 
