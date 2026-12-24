@@ -13,7 +13,7 @@ Description: Provides fast Chinese text segmentation, keyword extraction
     of multiple strings. Serves as a modern, maintained replacement for
     the 'jiebaR' package.
 License: MIT + file LICENSE
-URL: https://yousa-mirage.github.io/jiebaRS/, https://github.com/Yousa-Mirage/jiebaRS
+URL: https://jiebars.yousa-mirage.com/, https://github.com/Yousa-Mirage/jiebaRS
 BugReports: https://github.com/Yousa-Mirage/jiebaRS/issues
 Encoding: UTF-8
 LazyData: true

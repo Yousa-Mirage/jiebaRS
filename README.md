@@ -18,8 +18,8 @@ MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.or
 
 <!-- badges: end -->
 
-[简体中文](https://yousa-mirage.github.io/jiebaRS/index.html) \|
-[English](https://yousa-mirage.github.io/jiebaRS/README_en.html)
+[简体中文](https://jiebars.yousa-mirage.com/index.html) \|
+[English](https://jiebars.yousa-mirage.com/README_en.html)
 
 </div>
 
